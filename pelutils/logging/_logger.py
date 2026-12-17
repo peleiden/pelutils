@@ -69,6 +69,7 @@ class Logger:
         append: bool = False,
         print_level: LogLevels | None = LogLevels.INFO,
         rotation: str | None = None,
+        delete_after: str | None = None,
         timezone: tzinfo | None = None,
     ):
         r"""Configure a logfile. This method must be called before a Logger can be used.
@@ -86,10 +87,22 @@ class Logger:
         print_level : LogLevels | None, optional
             Highest level that will be printed. If None, nothing will be printed, by default LogLevels.INFO.
         rotation : str | None, optional
-            Command specifying when to rotate the log file, e.g. "day" or "1 GB" or None for no rotation, by default None.
+            When to start a new log file: after a time, e.g. "day", "7 days" or "12h", or a size, e.g. "1 GB".
+            Time units are year (y), month, day (d) and hour (h), case-insensitive, optionally plural.
+            Size units are GB, MB and kB, case-sensitive. Time-rotated files are named by the start of their period,
+            and periods lie on a fixed grid, e.g. "7 days" starts on Mondays and "3 months" on quarters.
+            None for no rotation, by default None.
+        delete_after : str | None, optional
+            Delete old rotated log files beyond this limit, in the same format as ``rotation`` but not necessarily
+            the same unit. A size limits the total size of all log files, deleting the oldest first. With size rotation,
+            the current file counts as its full rotation size; with time rotation, it may grow past the limit until the next rotation.
+            A time deletes files whose newest entry is older than that. The current log file and files not written by
+            this rotation, e.g. after changing the rotation period, are never deleted.
+            Checked when configuring and at each rotation. Requires ``rotation``. None to keep all files, by default None.
         timezone : tzinfo | None, optional
             Timezone used for timestamps and time-based rotation, e.g. ``datetime.UTC`` or ``zoneinfo.ZoneInfo("Europe/Copenhagen")``.
             If None, local time is used, by default None. Timestamps always include the UTC offset.
+            Changing the timezone between runs that rotate into the same files is undefined behaviour.
 
         Returns
         -------
@@ -98,14 +111,17 @@ class Logger:
         """
         if self._collect:
             raise LoggingException("Logger cannot be reconfigured while collecting")
+        if delete_after is not None and rotation is None:
+            raise ValueError("delete_after requires rotation")
 
         # Create logfile
         if fpath is not None:
-            self._rotater = LogFileRotater(rotation, Path(fpath), timezone)  # pyright: ignore[reportUninitializedInstanceVariable]
+            self._rotater = LogFileRotater(rotation, Path(fpath), timezone, delete_after)  # pyright: ignore[reportUninitializedInstanceVariable]
             self._rotater.base_file.parent.mkdir(parents=True, exist_ok=True)
             # Create file if it doesn't exist
             with self._rotater.resolve_logfile(0).open("a" if append else "w", encoding="utf-8"):
                 pass
+            self._rotater.delete_old_files()
         else:
             self._rotater = None
 

@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 from freezegun import freeze_time
 
+from pelutils.logging import Logger
 from pelutils.logging._rotate import LogFileRotater as Rotater
 from pelutils.tests import UnitTestCollection
 
@@ -70,6 +71,72 @@ class TestRotate(UnitTestCollection):
         Rotater("day", self.logfile)
         Rotater("hour", self.logfile)
         Rotater(None, self.logfile)
+
+    def test_parse_rotate_cmd(self):
+        parse = Rotater.parse_rotate_cmd
+        assert parse("7d") == parse("7 days") == parse(" 7 DAY ") == (7, "day")
+        assert parse("h") == parse("Hours") == (1, "hour")
+        assert parse("3 month") == (3, "month")
+        assert parse("2y") == (2, "year")
+        assert parse("1GB") == (1, "GB")
+        for invalid in ("1 gb", "1 g", "1 m", "GB", "day 7", "1.5 d", "0 d", "1 min", "1 2 d"):
+            with pytest.raises(ValueError):
+                parse(invalid)
+        with pytest.raises(ValueError, match="too long"):
+            Rotater("5000 years", self.logfile)
+
+    def test_time_grid(self):
+        # 2026-12-17 is a Thursday
+        with freeze_time("2026-12-17 13:30"):
+            assert Rotater("7 days", self.logfile).current_time == datetime(2026, 12, 14)
+            assert Rotater("3 months", self.logfile).current_time == datetime(2026, 10, 1)
+            rotater = Rotater("2h", self.logfile)
+            assert rotater.current_time == datetime(2026, 12, 17, 12)
+            assert rotater.next_time == datetime(2026, 12, 17, 14)
+
+    def test_delete_after_size(self):
+        self.reset()
+        rotater = Rotater("1 kB", self.logfile, delete_after="3 kB")
+        for _ in range(10):
+            rotater.write("0" * 600, "a")
+        assert sum(os.path.getsize(f) for f in self.logfile.parent.glob("*.log")) <= 3000
+        assert self.logfile.is_file()
+
+    def test_delete_after_time(self):
+        self.reset()
+        Path(self.test_dir, "log.backup.log").write_text("keep")
+        with freeze_time("2026-01-01"):
+            rotater = Rotater("day", self.logfile, delete_after="2 days")
+        for day in range(1, 5):
+            with freeze_time(f"2026-01-0{day}"):
+                rotater.write("x", "a")
+        names = sorted(f.name for f in self.logfile.parent.iterdir())
+        assert names == ["log.20260102.log", "log.20260103.log", "log.20260104.log", "log.backup.log"]
+
+    def test_delete_after_time_size_rotation(self):
+        self.reset()
+        rotater = Rotater("1 kB", self.logfile, delete_after="1 day")
+        old, new = Path(self.test_dir, "log.1.log"), Path(self.test_dir, "log.0.log")
+        old.write_text("old")
+        new.write_text("new")
+        two_days_ago = datetime.now().timestamp() - 2 * 24 * 3600
+        os.utime(old, (two_days_ago, two_days_ago))
+        rotater.delete_old_files()
+        assert not old.exists()
+        assert new.exists()
+
+    def test_delete_after_requires_rotation(self):
+        with pytest.raises(ValueError, match="requires rotation"):
+            Logger().configure(None, delete_after="1 GB")
+
+    def test_delete_after_keeps_files_off_grid(self):
+        # Daily files are not on the grid of a 7-day rotation, so they are kept
+        self.reset()
+        for day in range(10, 18):
+            Path(self.test_dir, f"log.202612{day}.log").write_text("x")
+        with freeze_time("2026-12-17 10:00"):
+            Rotater("7 days", self.logfile, delete_after="1 day").delete_old_files()
+        assert len(list(self.logfile.parent.glob("*.log"))) == 8
 
     def test_write(self):
         self.reset()

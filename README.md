@@ -100,7 +100,9 @@ with log.level(LogLevels.ERROR):
     log.warning("Suppressed")
 
 # Rotate the log file by time or size
-log.configure("train.log", rotation="day")    # or "1 GB", "hour", ...
+log.configure("train.log", rotation="day")    # or "1 GB", "7 days", "12h", ...
+# Delete old log files beyond a total size or age
+log.configure("train.log", rotation="day", delete_after="30 days")  # or "10 GB", ...
 
 # Use a specific timezone for timestamps and rotation instead of local time
 log.configure("train.log", timezone=UTC)
