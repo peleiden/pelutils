@@ -8,6 +8,7 @@
 - Allow time rotation periods with a quantity, e.g. `"7 days"` or `"12h"`.
 - Fix `UniversalJsonModel` unpickling string values that look like pickled values, which could run code.
 - Fix `reverse_line_iterator` for non-ASCII text and support Windows; lines now keep their line endings.
+- Fix crashes in `SparseGridBlobDetection` from invalid start indices, wrap sizes, and extreme coordinates.
 
 ## 4.6.0
 

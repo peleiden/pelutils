@@ -20,14 +20,14 @@ struct deque_t {
 };
 typedef struct deque_t deque_t;
 
-/* Initialise a double-ended queue. */
+/* Initialise a double-ended queue. Return NULL if memory could not be allocated. */
 deque_t *deque_init();
 
 /* Pop the left-most element. Return if an item was popped. */
 bool deque_pop_left(deque_t *deque, i64 *value);
 
-/* Append an item to the right of a double-ended queue. */
-void deque_append_right(deque_t *deque, i64 value);
+/* Append an item to the right of a double-ended queue. Return false if memory could not be allocated. */
+bool deque_append_right(deque_t *deque, i64 value);
 
 /* Free a double-ended queue. */
 void deque_free(deque_t *deque);

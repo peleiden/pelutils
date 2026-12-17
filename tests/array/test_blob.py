@@ -147,6 +147,41 @@ class TestSparseGridBlobDetection:
             assert (pos_blob == neg_blob).all()
         assert neg_detector._visited.all()
 
+    def test_invalid_start_index(self):
+        detector = SparseGridBlobDetection(np.array([[0, 0], [0, 1], [5, 5]]))
+        for index in (-1, -3, 3):
+            with pytest.raises(IndexError):
+                detector.find_single_blob(index)
+        with pytest.raises(TypeError):
+            detector.find_single_blob(0.0)  # pyright: ignore[reportArgumentType]
+        assert detector.find_single_blob(np.int64(2)).tolist() == [2]
+
+    def test_wrap_axis_size_types(self):
+        coords = np.array([[0], [2]])
+        assert len(SparseGridBlobDetection(coords, wrap_axes={0: 3.0}).find_all_blobs()) == 1  # pyright: ignore[reportArgumentType]
+        assert len(SparseGridBlobDetection(coords, wrap_axes={0: 0}).find_all_blobs()) == 2
+
+    @pytest.mark.parametrize("axis_size", [-1, 2**63, 2**64 - 1, float(2**63)])
+    def test_invalid_wrap_axis_size(self, axis_size: int):
+        with pytest.raises(ValueError, match="wrapped axis"):
+            SparseGridBlobDetection(np.array([[0]]), wrap_axes={0: axis_size})
+
+    def test_extreme_coordinates(self):
+        """Test that coordinates at the ends of the int64 range neither overflow nor wrap around to each other."""
+        lo, hi = np.iinfo(np.int64).min, np.iinfo(np.int64).max
+        blobs = SparseGridBlobDetection(np.array([[hi], [lo], [hi - 1]])).find_all_blobs()
+        assert [blob.tolist() for blob in blobs] == [[0, 2], [1]]
+        # With the largest wrap size, lo + 1 wraps to 0, which is next to the largest wrapped coordinate, hi - 1
+        blobs = SparseGridBlobDetection(np.array([[lo + 1], [hi - 1]]), wrap_axes={0: hi}).find_all_blobs()
+        assert [blob.tolist() for blob in blobs] == [[0, 1]]
+
+    def test_free_twice(self):
+        detector = SparseGridBlobDetection(np.array([[0, 0]]))
+        detector.__del__()
+        detector.__del__()
+        with pytest.raises(RuntimeError, match="lookup table"):
+            detector.find_single_blob()
+
     def test_duplicate_coordinates(self):
         """Test that each row is in exactly one blob, and that only the last row of a duplicate is reached from neighbours."""
         coords = np.array([[0, 1], [0, 0], [0, 0], [5, 5]])
