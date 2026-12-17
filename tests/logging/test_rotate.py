@@ -1,6 +1,6 @@
 import os
 import shutil
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -131,6 +131,13 @@ class TestRotate(UnitTestCollection):
                 assert f".{later.year:04}" in fname
                 if unit == "hour":
                     assert f"_{later.hour:02}." in fname
+
+    def test_time_rotate_timezone(self):
+        with freeze_time("2026-01-01 18:59:59"):
+            rotater = Rotater("day", self.logfile, timezone(timedelta(hours=5)))
+            assert rotater.resolve_logfile(0).name == "log.20260101.log"
+        with freeze_time("2026-01-01 19:00:00"):
+            assert rotater.resolve_logfile(0).name == "log.20260102.log"
 
     def test_next_time(self):
         for unit in Rotater.supported_time_units:

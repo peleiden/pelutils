@@ -1,10 +1,12 @@
 import multiprocessing as mp
 import os
 import re
+from datetime import timedelta, timezone
 from itertools import chain, pairwise, permutations
 from pathlib import Path
 
 import pytest
+from freezegun import freeze_time
 
 import pelutils.misc._git as pelutils_git
 from pelutils.logging import Logger, LoggingException, LogLevels, log
@@ -310,7 +312,7 @@ class TestLogger(UnitTestCollection):
             )
 
     def test_literal_rich_markup(self, capfd: pytest.CaptureFixture):
-        message = "Table cell: [...] [bold]literal[/bold]"
+        message = "Cell: [...] [bold]literal[/bold]"
         logger = Logger().configure(None, print_level=LogLevels.DEBUG)
 
         logger.info(message, with_info=False)
@@ -318,6 +320,14 @@ class TestLogger(UnitTestCollection):
         stdout, stderr = capfd.readouterr()
         assert message in stdout
         assert not stderr
+
+    def test_timezone(self):
+        log("Local time")
+        assert re.match(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}[+-]\d{2}:\d{2} ", self.get_last_line())
+        log.configure(self.logfile, timezone=timezone(timedelta(hours=5)))
+        with freeze_time("2026-01-01 22:00:00"):
+            log("Hello")
+        assert self.get_last_line().startswith("2026-01-02 03:00:00.000+05:00")
 
     def test_repr(self):
         fpath = (self.test_dir / "joemama.log").expanduser().resolve()

@@ -74,6 +74,8 @@ the console and a log file, with severity levels, log rotation, one-line excepti
 and multiprocessing-safe collection.
 
 ```py
+from datetime import UTC
+
 from pelutils.logging import log, LogLevels
 
 # Set up the logger by giving it the file to write to
@@ -99,6 +101,9 @@ with log.level(LogLevels.ERROR):
 
 # Rotate the log file by time or size
 log.configure("train.log", rotation="day")    # or "1 GB", "hour", ...
+
+# Use a specific timezone for timestamps and rotation instead of local time
+log.configure("train.log", timezone=UTC)
 ```
 
 When using multiprocessing, wrap a worker in `with log.collect():` so its lines are
