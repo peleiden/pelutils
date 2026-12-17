@@ -10,6 +10,7 @@
 - Fix `reverse_line_iterator` for non-ASCII text and support Windows; lines now keep their line endings.
 - Fix crashes in `SparseGridBlobDetection` from invalid start indices, wrap sizes, and extreme coordinates.
 - Read `JobParser` config values literally without `%` interpolation.
+- Require GitPython 3.1.41 or newer.
 
 ## 4.6.0
 

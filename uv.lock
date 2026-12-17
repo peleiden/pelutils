@@ -1497,7 +1497,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "gitpython", specifier = ">=3.1.0" },
+    { name = "gitpython", specifier = ">=3.1.41" },
     { name = "matplotlib", specifier = ">=3.3" },
     { name = "numpy", specifier = ">=2.0" },
     { name = "psutil", specifier = ">=5.8.0" },
