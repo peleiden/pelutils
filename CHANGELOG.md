@@ -4,6 +4,8 @@
 
 - Add `timezone` to `Logger.configure` for timestamps and time-based rotation.
 - Include the UTC offset in log timestamps.
+- Add `delete_after` to `Logger.configure` for deleting old rotated log files by total size or age.
+- Allow time rotation periods with a quantity, e.g. `"7 days"` or `"12h"`.
 
 ## 4.6.0
 
