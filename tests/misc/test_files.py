@@ -47,7 +47,8 @@ class TestInit(UnitTestCollection):
         # This tests that it is safe to truncate the file while doing reverse iteration
         path = os.path.join(self.test_dir, "truncate.txt")
         lines = 1000
-        with open(path, "w") as f:
+        # Without newline translation, as lines keep their line endings
+        with open(path, "w", newline="") as f:
             f.writelines(ascii_letters * n + "\n" for n in range(lines))
         assert os.path.getsize(path) == len(ascii_letters) * ((lines) ** 2 - lines) / 2 + lines
 
@@ -100,7 +101,7 @@ class TestInit(UnitTestCollection):
     def test_reverse_line_iterator_truncate_utf16(self):
         path = os.path.join(self.test_dir, "truncate16.txt")
         lines = [f"{n} æ 😀 ਊĀ\n" for n in range(100)]
-        with open(path, "w", encoding="utf-16") as f:
+        with open(path, "w", encoding="utf-16", newline="") as f:
             f.writelines(lines)
         with open(path, "r+", encoding="utf-16") as f:
             for line in reverse_line_iterator(f, chunksize=7):
