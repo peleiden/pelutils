@@ -186,16 +186,18 @@ class LogFileRotater:
         files = self._rotated_files()
         if not files:
             return
+        # Other processes logging to the same files may delete them at any time, so missing files are skipped
         if self.delete_unit in self.supported_size_units:
-            current = self._current_file()
             # With size rotation, reserve room for the current file to grow to its maximum
-            current_size = self.max_file_size if self.is_size_constrained else current.stat().st_size if current.is_file() else 0
-            total = sum(path.stat().st_size for _, path in files) + current_size
-            for _, path in files:
+            current_stat = self._stat(self._current_file())
+            current_size = self.max_file_size if self.is_size_constrained else current_stat.st_size if current_stat else 0
+            sizes = [stat.st_size if (stat := self._stat(path)) else 0 for _, path in files]
+            total = sum(sizes) + current_size
+            for (_, path), size in zip(files, sizes, strict=True):
                 if total <= self.delete_value * self._size_bytes[self.delete_unit]:
                     break
-                total -= path.stat().st_size
-                path.unlink()
+                total -= size
+                path.unlink(missing_ok=True)
             return
 
         cutoff = self._add(datetime.now(self.timezone), -self.delete_value, self.delete_unit)
@@ -203,10 +205,18 @@ class LogFileRotater:
             # A file's newest entry is before the start of the next file
             ends = [start for start, _ in files[1:]] + [self.current_time]
         else:
-            ends = [datetime.fromtimestamp(path.stat().st_mtime, self.timezone) for _, path in files]
+            ends = [datetime.fromtimestamp(stat.st_mtime, self.timezone) if (stat := self._stat(path)) else None for _, path in files]
         for (_, path), end in zip(files, ends, strict=True):
             if end is not None and end <= cutoff:
-                path.unlink()
+                path.unlink(missing_ok=True)
+
+    @staticmethod
+    def _stat(path: Path) -> os.stat_result | None:
+        """Return the stat result of a file, or None if it does not exist."""
+        try:
+            return path.stat()
+        except FileNotFoundError:
+            return None
 
     def resolve_logfile(self, writesize: int) -> Path:
         """Rotates existing files if necessary and returns the file to write to."""

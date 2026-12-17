@@ -125,6 +125,15 @@ class TestRotate(UnitTestCollection):
         assert not old.exists()
         assert new.exists()
 
+    @pytest.mark.parametrize(("rotation", "delete_after"), [("1 kB", "1 kB"), ("1 kB", "1 day"), ("day", "1 day")])
+    def test_delete_after_skips_missing_files(self, rotation: str, delete_after: str, monkeypatch: pytest.MonkeyPatch):
+        """Test that files deleted by another process after being listed are skipped."""
+        self.reset()
+        rotater = Rotater(rotation, self.logfile, delete_after=delete_after)
+        missing = Path(self.test_dir, "log.0.log")
+        monkeypatch.setattr(rotater, "_rotated_files", lambda: [(datetime(2000, 1, 1), missing), (datetime(2000, 1, 2), missing)])
+        rotater.delete_old_files()
+
     def test_delete_after_requires_rotation(self):
         with pytest.raises(ValueError, match="requires rotation"):
             Logger().configure(None, delete_after="1 GB")
