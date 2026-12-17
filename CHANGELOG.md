@@ -6,6 +6,7 @@
 - Include the UTC offset in log timestamps.
 - Add `delete_after` to `Logger.configure` for deleting old rotated log files by total size or age.
 - Allow time rotation periods with a quantity, e.g. `"7 days"` or `"12h"`.
+- Fix `UniversalJsonModel` unpickling string values that look like pickled values, which could run code.
 
 ## 4.6.0
 

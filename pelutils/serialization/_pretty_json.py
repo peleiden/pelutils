@@ -13,6 +13,9 @@ torch = import_torch()
 
 # Sentinel prefix so consumers can detect pickled blobs.
 _PICKLE_PREFIX = "__pickled_b64__"
+# Prepended to strings that start with the pickle prefix, so that they are not unpickled when loaded. Pickled values
+# always have a type name, so this prefix never starts a pickled value, and files without escaped strings load as before.
+_ESCAPE_PREFIX = f"{_PICKLE_PREFIX}::"
 
 
 def _get_padding(indent_size: int, depth: int) -> str:
@@ -66,13 +69,35 @@ def _decode_unpickle(encoded: str) -> Any:
     return pickle.loads(base64.b64decode(b64))
 
 
+def _escape(value: str) -> str:
+    """Escape a string that would otherwise be read as a pickled value."""
+    return _ESCAPE_PREFIX + value if value.startswith(f"{_PICKLE_PREFIX}:") else value
+
+
+def _escape_strings(value: Any, pickle_marker: str) -> Any:
+    """Recursively escape strings, except those starting with `pickle_marker`, from which the marker is removed.
+
+    The marker is also removed from dict keys.
+    """
+    if isinstance(value, str):
+        return value.removeprefix(pickle_marker) if value.startswith(pickle_marker) else _escape(value)
+    if isinstance(value, dict):
+        # Keys are never unpickled, so they are not escaped. The marker can be inside keys made from tuples.
+        return {k.replace(pickle_marker, "") if isinstance(k, str) else k: _escape_strings(v, pickle_marker) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_escape_strings(item, pickle_marker) for item in value]
+    return value
+
+
 def _make_json_safe(value: Any) -> Any:
     """Recursively convert *value* into a JSON-safe structure.
 
-    Dicts, lists, tuples, and JSON-native scalars pass through.
+    Dicts, lists, tuples, and JSON-native scalars pass through, with strings escaped if needed.
     Anything else is replaced with a ``__pickled_b64__:…`` string.
     """
-    if value is None or isinstance(value, (bool, int, float, str)):
+    if isinstance(value, str):
+        return _escape(value)
+    if value is None or isinstance(value, (bool, int, float)):
         return value
 
     if isinstance(value, dict):
@@ -88,8 +113,10 @@ def _make_json_safe(value: Any) -> Any:
 def from_safe_json(value: Any) -> Any:
     """Recursively convert *value* from a JSON-safe structure.
 
-    b64encoded strings are decoded and unpickled. Everything else is passed through.
+    b64encoded strings are decoded and unpickled, and escaped strings are unescaped. Everything else is passed through.
     """
+    if isinstance(value, str) and value.startswith(_ESCAPE_PREFIX):
+        return value.removeprefix(_ESCAPE_PREFIX)
     if isinstance(value, str) and value.startswith(f"{_PICKLE_PREFIX}:"):
         return _decode_unpickle(value)
 

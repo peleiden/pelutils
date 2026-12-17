@@ -8,7 +8,7 @@ from pydantic import ValidationError, field_serializer
 from pydantic_core import PydanticSerializationError
 
 from pelutils.serialization import UniversalJsonModel
-from pelutils.serialization._pretty_json import _PICKLE_PREFIX
+from pelutils.serialization._pretty_json import _PICKLE_PREFIX, pickle_encode
 from pelutils.tests import UnitTestCollection
 from pelutils.types import FloatArray
 
@@ -37,6 +37,34 @@ class WhackStorage(UniversalJsonModel):
 
 class IntegerModel(UniversalJsonModel):
     value: int
+
+
+class StringsModel(UniversalJsonModel):
+    text: str
+    texts: list[str]
+    mapping: dict[str, str]
+    array: FloatArray
+
+
+class _RunsOnUnpickle:
+    """Raises if unpickled, so tests fail if a string is loaded as a pickle."""
+
+    def __reduce__(self):
+        return (_fail_unpickle, ())
+
+
+class _Opaque:
+    """Value unknown to Pydantic, so it is pickled."""
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, _Opaque)
+
+    def __hash__(self) -> int:
+        return 0
+
+
+def _fail_unpickle():
+    raise AssertionError("A string was unpickled")
 
 
 class SerializerWarningModel(UniversalJsonModel):
@@ -87,6 +115,30 @@ class TestUniversalJsonModel(UnitTestCollection):
 
         with pytest.raises(ValidationError):
             IntegerModel.from_json_dict({"value": "1"}, strict=True)
+
+    def test_pickle_prefixed_strings_load_as_strings(self):
+        payload = pickle_encode(_RunsOnUnpickle())
+        texts = [payload, f"{_PICKLE_PREFIX}::{payload}", f"{_PICKLE_PREFIX}:", f"{_PICKLE_PREFIX}", "plain"]
+        model = StringsModel(text=payload, texts=texts, mapping={payload: payload}, array=np.arange(3.0))
+        path = Path(self.test_dir) / "strings.json"
+        model.save(path)
+        loaded = StringsModel.load(path)
+        assert loaded.text == payload
+        assert loaded.texts == texts
+        assert loaded.mapping == {payload: payload}
+        assert (loaded.array == model.array).all()
+
+    def test_pickled_values_in_tuple_keys(self):
+        class TupleKeys(UniversalJsonModel):
+            mapping: dict[tuple[int, _Opaque], int]
+
+        key = TupleKeys(mapping={(1, _Opaque()): 3}).to_json_dict()["mapping"].popitem()[0]
+        assert key == f"1,{pickle_encode(_Opaque())}"
+
+    def test_load_files_without_escaped_strings(self):
+        # Files written before strings were escaped
+        json_dict = {"text": "a", "texts": [], "mapping": {}, "array": pickle_encode(np.arange(3.0))}
+        assert (StringsModel.from_json_dict(json_dict).array == np.arange(3.0)).all()
 
     def test_save_load(self):
         # Test save and load with custom file name

@@ -1,10 +1,12 @@
 import json
+import secrets
 from pathlib import Path
 from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict
 
 from pelutils.serialization._pretty_json import (
+    _escape_strings,  # pyright: ignore[reportPrivateUsage]
     from_safe_json,
     pickle_encode,
     universal_pretty_json,
@@ -26,11 +28,15 @@ class UniversalJsonModel(BaseModel):
         """Return a JSON-compatible dictionary, pickle-encoding unsupported values.
 
         Keyword arguments are forwarded to :meth:`pydantic.BaseModel.model_dump`, except
-        ``mode`` and ``fallback``, which are fixed to preserve this method's JSON format.
+        ``mode`` and ``fallback``, which are fixed to preserve this method's JSON format. Strings that start with
+        the prefix of pickle-encoded values are escaped, so that they are loaded as strings.
         """
         if {"mode", "fallback"} & model_dump_kwargs.keys():
             raise TypeError("'mode' and 'fallback' are fixed by to_json_dict()")
-        return self.model_dump(mode="json", fallback=pickle_encode, **model_dump_kwargs)
+        # Pickled values are marked with an unguessable prefix to tell them apart from strings in the model
+        marker = secrets.token_hex(16)
+        json_dict = self.model_dump(mode="json", fallback=lambda value: marker + pickle_encode(value), **model_dump_kwargs)
+        return _escape_strings(json_dict, marker)
 
     @classmethod
     def from_json_dict(cls: type[Self], json_dict: dict[str, Any], **model_validate_kwargs: Any) -> Self:  # pyright: ignore[reportExplicitAny]
