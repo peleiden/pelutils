@@ -1,9 +1,9 @@
 #ifndef BLOB_H
 #define BLOB_H
 
-#include <stdlib.h>
-
 #include <Python.h>
+
+#include <stdlib.h>
 
 #include "../deque/deque.h"
 #include "../hash/hash.h"
