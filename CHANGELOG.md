@@ -1,6 +1,11 @@
 # History
 
-## 4.6.0 (unreleased)
+## 4.7.0 (unreleased)
+
+- Add `timezone` to `Logger.configure` for timestamps and time-based rotation.
+- Include the UTC offset in log timestamps.
+
+## 4.6.0
 
 - Publish `llms.txt` and `llms-full.txt` with the documentation.
 - Make `TickTock` profiling safe across threads and asyncio tasks.

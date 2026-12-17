@@ -1,7 +1,7 @@
 import os
 import re
 import shutil
-from datetime import datetime
+from datetime import datetime, tzinfo
 from pathlib import Path
 
 
@@ -9,11 +9,12 @@ class LogFileRotater:
     supported_time_units = ("year", "month", "day", "hour")
     supported_size_units = ("GB", "MB", "kB")
 
-    def __init__(self, rotate_cmd: str | None, base_file: Path):
+    def __init__(self, rotate_cmd: str | None, base_file: Path, timezone: tzinfo | None = None):
         self.rotate_cmd = rotate_cmd
         self.base_file = base_file.expanduser().resolve()
         self.value: float | int | None = None
         self.unit = None
+        self.timezone = timezone
         if self.rotate_cmd is not None:
             self.rotate_cmd = self.rotate_cmd.strip()
             self.value, self.unit = self.parse_rotate_cmd(self.rotate_cmd)
@@ -92,15 +93,15 @@ class LogFileRotater:
         shutil.move(current_file + ".tmp", new_file)
 
     def get_current_time(self) -> datetime:
-        now = datetime.now()
+        now = datetime.now(self.timezone)
         if self.unit == "year":
-            return datetime(now.year, 1, 1)
+            return datetime(now.year, 1, 1, tzinfo=self.timezone)
         elif self.unit == "month":
-            return datetime(now.year, now.month, 1)
+            return datetime(now.year, now.month, 1, tzinfo=self.timezone)
         elif self.unit == "day":
-            return datetime(now.year, now.month, now.day)
+            return datetime(now.year, now.month, now.day, tzinfo=self.timezone)
         elif self.unit == "hour":
-            return datetime(now.year, now.month, now.day, now.hour)
+            return datetime(now.year, now.month, now.day, now.hour, tzinfo=self.timezone)
         raise ValueError(f'Invalid time unit "{self.unit}", must be one of {self.supported_time_units}')
 
     def get_next_time(self) -> datetime:
@@ -124,7 +125,7 @@ class LogFileRotater:
             next_month = 1
             next_year += 1
 
-        return datetime(next_year, next_month, next_day, next_hour)
+        return datetime(next_year, next_month, next_day, next_hour, tzinfo=self.timezone)
 
     def resolve_logfile(self, writesize: int) -> Path:
         """Rotates existing files if necessary and returns the file to write to."""
@@ -134,7 +135,7 @@ class LogFileRotater:
             return self.base_file
 
         if self.is_time_constrained:
-            if datetime.now() >= self.next_time:
+            if datetime.now(self.timezone) >= self.next_time:
                 # If time has passed into the next time, update the current and next time
                 self.current_time = self.get_current_time()
                 self.next_time = self.get_next_time()

@@ -1,7 +1,7 @@
 import traceback as tb
 from collections.abc import Generator, Iterable
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import UTC, datetime, tzinfo
 from enum import IntEnum
 from pathlib import Path
 from typing import Any
@@ -61,7 +61,7 @@ class Logger:
         # None completely disables logging
         self._log_level_stack: list[LogLevels | None] = [LogLevels.DEBUG]
 
-    def configure(
+    def configure(  # noqa: PLR0913
         self,
         fpath: str | Path | None,
         *,
@@ -69,6 +69,7 @@ class Logger:
         append: bool = False,
         print_level: LogLevels | None = LogLevels.INFO,
         rotation: str | None = None,
+        timezone: tzinfo | None = None,
     ):
         r"""Configure a logfile. This method must be called before a Logger can be used.
 
@@ -86,6 +87,9 @@ class Logger:
             Highest level that will be printed. If None, nothing will be printed, by default LogLevels.INFO.
         rotation : str | None, optional
             Command specifying when to rotate the log file, e.g. "day" or "1 GB" or None for no rotation, by default None.
+        timezone : tzinfo | None, optional
+            Timezone used for timestamps and time-based rotation, e.g. ``datetime.UTC`` or ``zoneinfo.ZoneInfo("Europe/Copenhagen")``.
+            If None, local time is used, by default None. Timestamps always include the UTC offset.
 
         Returns
         -------
@@ -97,7 +101,7 @@ class Logger:
 
         # Create logfile
         if fpath is not None:
-            self._rotater = LogFileRotater(rotation, Path(fpath))  # pyright: ignore[reportUninitializedInstanceVariable]
+            self._rotater = LogFileRotater(rotation, Path(fpath), timezone)  # pyright: ignore[reportUninitializedInstanceVariable]
             self._rotater.base_file.parent.mkdir(parents=True, exist_ok=True)
             # Create file if it doesn't exist
             with self._rotater.resolve_logfile(0).open("a" if append else "w", encoding="utf-8"):
@@ -107,6 +111,7 @@ class Logger:
 
         self._default_sep = default_separator  # pyright: ignore[reportUninitializedInstanceVariable]
         self._print_level = print_level if print_level is not None else max(LogLevels) + 1  # pyright: ignore[reportUninitializedInstanceVariable]
+        self._timezone = timezone  # pyright: ignore[reportUninitializedInstanceVariable]
         self._is_configured = True
 
         return self
@@ -189,7 +194,7 @@ class Logger:
             return
         sep = sep or self._default_sep
         with_print = level >= self._print_level if with_print is None else with_print
-        time = datetime.now().isoformat(sep=" ", timespec="milliseconds")
+        time = datetime.now(UTC).astimezone(self._timezone).isoformat(sep=" ", timespec="milliseconds")
         str_tolog = sep.join([str(x) for x in tolog])
         time_spaces = len(time) * " "
         level_format = level.name + (self._maxlen - len(level.name)) * " "
