@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import operator
 from typing import SupportsIndex
 
 import _pelutils_c as _c
@@ -45,6 +46,7 @@ class SparseGridBlobDetection:
         As an example, if ``wrap_axes = {2: 10}``, the third column in ``grid_coords`` will be wrapped to
         the range (0, 9), and the coordinates 0 and 9 will be considered next to each other. This is
         effectively the same as doing ``grid_coords[:, 2] %= 10``, and pretending the ends touch each other.
+        Axis lengths must be less than ``2**63``, and a length of 0 means that the axis is not wrapped.
     """
 
     def __init__(self, grid_coords: IntArray, wrap_axes: dict[int, int] | None = None):
@@ -63,13 +65,17 @@ class SparseGridBlobDetection:
         self._wrap_axis_sizes = np.zeros(self._grid_coords.shape[1], dtype=np.uint64)
         wrap_axes = wrap_axes or dict()
         for axis, axis_size in wrap_axes.items():
+            # Larger sizes would be negative in C
+            if not 0 <= axis_size <= np.iinfo(np.int64).max:
+                raise ValueError(f"Length of wrapped axis {axis} must be non-negative and less than 2**63, not {axis_size}")
             self._wrap_axis_sizes[axis] = axis_size
 
         # The pointers array is used to store pointers from objects allocated in the C code and pass them between calls
         # This is very ugly and hacky but it works and is arguably simpler that using the Python C API correctly in this
         # use case - at least I'm lazy enough to assume so
         # This first element is the pointer to the coord-to-index lookup table
-        self._pointers = np.empty(1, dtype=np.uint64)
+        # Zeroed, so that __del__ frees nothing if the table is never built
+        self._pointers = np.zeros(1, dtype=np.uint64)
 
         self._index_args = c_utils.ArrayArgs(self._grid_coords)
         self._pointer_args = c_utils.ArrayArgs(self._pointers)
@@ -126,9 +132,8 @@ class SparseGridBlobDetection:
 
         Return the index of each row in ``grid_coords`` which is part of the blob.
         """
-        if init_index is None:
-            init_index = self.next_index
-        if init_index >= len(self._grid_coords):
+        init_index = self.next_index if init_index is None else operator.index(init_index)
+        if not 0 <= init_index < len(self._grid_coords):
             raise IndexError(f"Cannot start blob search from index {init_index} as there are only {len(self._grid_coords)} coordinates")
         if self._visited[init_index]:
             raise RuntimeError(f"Blob at index {init_index} ({self._grid_coords[init_index]}) has already been visited")

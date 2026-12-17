@@ -2,6 +2,8 @@
 
 deque_t *deque_init() {
     deque_t *deque = malloc(sizeof(deque_t));
+    if (deque == NULL)
+        return NULL;
     deque->num_elems = 0;
     deque->first_node = NULL;
     deque->last_node = NULL;
@@ -26,10 +28,13 @@ bool deque_pop_left(deque_t *deque, i64 *value) {
 
     free(node);
     deque->num_elems --;
+    return true;
 }
 
-void deque_append_right(deque_t *deque, i64 value) {
+bool deque_append_right(deque_t *deque, i64 value) {
     deque_node_t *node = malloc(sizeof(deque_node_t));
+    if (node == NULL)
+        return false;
     node->next_node = NULL;
     node->value = value;
 
@@ -42,6 +47,7 @@ void deque_append_right(deque_t *deque, i64 value) {
 
     deque->last_node = node;
     deque->num_elems ++;
+    return true;
 }
 
 void deque_free(deque_t *deque) {
