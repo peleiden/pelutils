@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from pelutils.serialization import pretty_json
-from pelutils.serialization._pretty_json import _PICKLE_PREFIX, _decode_unpickle, universal_pretty_json
+from pelutils.serialization._pretty_json import _PICKLE_PREFIX, _decode_unpickle, from_safe_json, universal_pretty_json
 
 
 def pretty_json_with_defaults(obj: Any) -> Any:
@@ -69,6 +69,11 @@ class TestPickleFallback:
         result = pretty_json_with_defaults(obj)
         parsed = json.loads(result)
         assert _decode_unpickle(parsed["outer"]["inner"]) == _Point(0, 0)
+
+    def test_pickle_prefixed_strings_are_escaped(self) -> None:
+        obj = {"value": _Point(0, 0), "strings": [f"{_PICKLE_PREFIX}:x:y", f"{_PICKLE_PREFIX}::z", "plain"]}
+        restored = from_safe_json(json.loads(pretty_json_with_defaults(obj)))
+        assert restored == obj
 
     def test_unpickle_rejects_plain_string(self) -> None:
         with pytest.raises(ValueError, match="Not a pickled value"):
