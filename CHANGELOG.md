@@ -9,6 +9,7 @@
 - Fix `UniversalJsonModel` unpickling string values that look like pickled values, which could run code.
 - Fix `reverse_line_iterator` for non-ASCII text and support Windows; lines now keep their line endings.
 - Fix crashes in `SparseGridBlobDetection` from invalid start indices, wrap sizes, and extreme coordinates.
+- Read `JobParser` config values literally without `%` interpolation.
 
 ## 4.6.0
 

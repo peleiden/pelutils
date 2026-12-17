@@ -74,7 +74,8 @@ class JobParser:
         self._multiple_jobs = multiple_jobs
 
         self._argparser = ArgumentParser(description=description)
-        self._configparser = ConfigParser(allow_no_value=True)
+        # Interpolation is disabled, so % has no special meaning, and values cannot expand to other values
+        self._configparser = ConfigParser(allow_no_value=True, interpolation=None)
         self._configparser.optionxform = str  # pyright: ignore[reportAttributeAccessIssue]
 
         # Ensure that no conflicts exist with reserved arguments
