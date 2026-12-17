@@ -503,3 +503,12 @@ class TestParser(UnitTestCollection):
         job = parser.parse_job()
         assert job["model.lr"] == 0.5
         assert job.mode == "b"
+
+    @restore_argv
+    def test_config_values_are_literal(self):
+        path = self.get_test_path("literal.ini")
+        path.write_text("[DEFAULT]\nratio = 100%\nref = %(ratio)s\n")
+        sys.argv = ["main.py", "-c", str(path)]
+        job = JobParser(OptionalArg("ratio", default=""), OptionalArg("ref", default="")).parse_job()
+        assert job.ratio == "100%"
+        assert job.ref == "%(ratio)s"
