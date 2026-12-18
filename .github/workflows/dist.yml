@@ -47,6 +47,8 @@ jobs:
           CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
           CIBW_MANYLINUX_AARCH64_IMAGE: manylinux_2_28
           CIBW_SKIP: "*musllinux* *win32"
+          # Skip some tests due to unavailable libraries
+          CIBW_TEST_SKIP: "cp314*-win_arm64 cp315t-* cp315*-win_arm64"
           CIBW_BUILD_VERBOSITY: 1
           CIBW_ENVIRONMENT: UV_LINK_MODE=symlink
           # Linux builds run in a container, so install uv in that environment too.
@@ -55,9 +57,6 @@ jobs:
           CIBW_BEFORE_TEST: uv sync --active --project "{project}" --group dev --no-install-project --locked
           # Tests are much more platform dependant than linting and type checking, so only unit tests are carried out per-platform
           CIBW_TEST_COMMAND: uv run --active --no-project pytest "{project}/tests"
-          # torch has no 3.15 wheels yet; skip tests there so the build still produces artifacts
-          # Windows 11 arm builds are being a bitch with installing torch for testing, so that is skipped as well
-          CIBW_TEST_SKIP: "cp315-* cp315t-* *-win_arm64"
 
       - uses: actions/upload-artifact@v7
         with:
