@@ -1,6 +1,6 @@
 # History
 
-## 4.7.0 (unreleased)
+## 4.7.0
 
 - Add `timezone` to `Logger.configure` for timestamps and time-based rotation.
 - Include the UTC offset in log timestamps.
