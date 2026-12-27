@@ -6,7 +6,7 @@ from typing import Any, Self
 from pydantic import BaseModel, ConfigDict
 
 from pelutils.serialization._pretty_json import (
-    _escape_strings,  # pyright: ignore[reportPrivateUsage]
+    _escape_strings,
     from_safe_json,
     pickle_encode,
     universal_pretty_json,
@@ -24,7 +24,7 @@ class UniversalJsonModel(BaseModel):
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
-    def to_json_dict(self, **model_dump_kwargs: Any) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny]
+    def to_json_dict(self, **model_dump_kwargs: Any) -> dict[str, Any]:  # ruff: ignore[any-type]
         """Return a JSON-compatible dictionary, pickle-encoding unsupported values.
 
         Keyword arguments are forwarded to :meth:`pydantic.BaseModel.model_dump`, except
@@ -39,7 +39,7 @@ class UniversalJsonModel(BaseModel):
         return _escape_strings(json_dict, marker)
 
     @classmethod
-    def from_json_dict(cls: type[Self], json_dict: dict[str, Any], **model_validate_kwargs: Any) -> Self:  # pyright: ignore[reportExplicitAny]
+    def from_json_dict(cls: type[Self], json_dict: dict[str, Any], **model_validate_kwargs: Any) -> Self:  # ruff: ignore[any-type]
         """Build a model from :meth:`to_json_dict` output. Do not load untrusted data.
 
         Keyword arguments are forwarded to :meth:`pydantic.BaseModel.model_validate`.

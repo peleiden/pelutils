@@ -153,12 +153,12 @@ class TestSparseGridBlobDetection:
             with pytest.raises(IndexError):
                 detector.find_single_blob(index)
         with pytest.raises(TypeError):
-            detector.find_single_blob(0.0)  # pyright: ignore[reportArgumentType]
-        assert detector.find_single_blob(np.int64(2)).tolist() == [2]
+            detector.find_single_blob(0.0)  # ty: ignore[invalid-argument-type]
+        assert detector.find_single_blob(np.int64(2)).tolist() == [2]  # ty: ignore[invalid-argument-type]
 
     def test_wrap_axis_size_types(self):
         coords = np.array([[0], [2]])
-        assert len(SparseGridBlobDetection(coords, wrap_axes={0: 3.0}).find_all_blobs()) == 1  # pyright: ignore[reportArgumentType]
+        assert len(SparseGridBlobDetection(coords, wrap_axes={0: 3.0}).find_all_blobs()) == 1  # ty: ignore[invalid-argument-type]
         assert len(SparseGridBlobDetection(coords, wrap_axes={0: 0}).find_all_blobs()) == 2
 
     @pytest.mark.parametrize("axis_size", [-1, 2**63, 2**64 - 1, float(2**63)])

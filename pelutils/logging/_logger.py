@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime, tzinfo
 from enum import IntEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 from typing_extensions import override
 
@@ -71,7 +71,7 @@ class Logger:
         rotation: str | None = None,
         delete_after: str | None = None,
         timezone: tzinfo | None = None,
-    ):
+    ) -> Self:
         r"""Configure a logfile. This method must be called before a Logger can be used.
 
         A Logger can be reconfigured at any time, so long as it is not collecting.
@@ -116,7 +116,7 @@ class Logger:
 
         # Create logfile
         if fpath is not None:
-            self._rotater = LogFileRotater(rotation, Path(fpath), timezone, delete_after)  # pyright: ignore[reportUninitializedInstanceVariable]
+            self._rotater = LogFileRotater(rotation, Path(fpath), timezone, delete_after)
             self._rotater.base_file.parent.mkdir(parents=True, exist_ok=True)
             # Create file if it doesn't exist
             with self._rotater.resolve_logfile(0).open("a" if append else "w", encoding="utf-8"):
@@ -125,9 +125,9 @@ class Logger:
         else:
             self._rotater = None
 
-        self._default_sep = default_separator  # pyright: ignore[reportUninitializedInstanceVariable]
-        self._print_level = print_level if print_level is not None else max(LogLevels) + 1  # pyright: ignore[reportUninitializedInstanceVariable]
-        self._timezone = timezone  # pyright: ignore[reportUninitializedInstanceVariable]
+        self._default_sep = default_separator
+        self._print_level = print_level if print_level is not None else max(LogLevels) + 1
+        self._timezone = timezone
         self._is_configured = True
 
         return self
@@ -185,7 +185,7 @@ class Logger:
 
     def _log(
         self,
-        *tolog: Any,  # pyright: ignore[reportExplicitAny]
+        *tolog: Any,  # ruff: ignore[any-type]
         level: LogLevels = LogLevels.INFO,
         with_info: bool = True,
         sep: str | None = None,
@@ -305,35 +305,35 @@ class Logger:
         self._log_collected()
         self._set_collect_mode(False)
 
-    def section(self, *tolog: Any, with_info: bool = True, sep: str | None = None, with_print: bool | None = None, newline: bool = True):  # pyright: ignore[reportExplicitAny]
+    def section(self, *tolog: Any, with_info: bool = True, sep: str | None = None, with_print: bool | None = None, newline: bool = True):  # ruff: ignore[any-type]
         """Log at SECTION level. See ``__call__`` for argument descriptions."""
         if newline:
             self._log("")
         self._log(*tolog, with_info=with_info, sep=sep, with_print=with_print, level=LogLevels.SECTION)
 
-    def critical(self, *tolog: Any, with_info: bool = True, sep: str | None = None, with_print: bool | None = None):  # pyright: ignore[reportExplicitAny]
+    def critical(self, *tolog: Any, with_info: bool = True, sep: str | None = None, with_print: bool | None = None):  # ruff: ignore[any-type]
         """Log at CRITICAL level. See ``__call__`` for argument descriptions."""
         self._log(*tolog, with_info=with_info, sep=sep, with_print=with_print, level=LogLevels.CRITICAL)
 
-    def error(self, *tolog: Any, with_info: bool = True, sep: str | None = None, with_print: bool | None = None):  # pyright: ignore[reportExplicitAny]
+    def error(self, *tolog: Any, with_info: bool = True, sep: str | None = None, with_print: bool | None = None):  # ruff: ignore[any-type]
         """Log at ERROR level. See ``__call__`` for argument descriptions."""
         self._log(*tolog, with_info=with_info, sep=sep, with_print=with_print, level=LogLevels.ERROR)
 
-    def warning(self, *tolog: Any, with_info: bool = True, sep: str | None = None, with_print: bool | None = None):  # pyright: ignore[reportExplicitAny]
+    def warning(self, *tolog: Any, with_info: bool = True, sep: str | None = None, with_print: bool | None = None):  # ruff: ignore[any-type]
         """Log at WARNING level. See ``__call__`` for argument descriptions."""
         self._log(*tolog, with_info=with_info, sep=sep, with_print=with_print, level=LogLevels.WARNING)
 
-    def info(self, *tolog: Any, with_info: bool = True, sep: str | None = None, with_print: bool | None = None):  # pyright: ignore[reportExplicitAny]
+    def info(self, *tolog: Any, with_info: bool = True, sep: str | None = None, with_print: bool | None = None):  # ruff: ignore[any-type]
         """Log at INFO level. See ``__call__`` for argument descriptions."""
         self._log(*tolog, with_info=with_info, sep=sep, with_print=with_print, level=LogLevels.INFO)
 
-    def debug(self, *tolog: Any, with_info: bool = True, sep: str | None = None, with_print: bool | None = None):  # pyright: ignore[reportExplicitAny]
+    def debug(self, *tolog: Any, with_info: bool = True, sep: str | None = None, with_print: bool | None = None):  # ruff: ignore[any-type]
         """Log at DEBUG level. See ``__call__`` for argument descriptions."""
         self._log(*tolog, with_info=with_info, sep=sep, with_print=with_print, level=LogLevels.DEBUG)
 
     def __call__(
         self,
-        *tolog: Any,  # pyright: ignore[reportExplicitAny]
+        *tolog: Any,  # ruff: ignore[any-type]
         level: LogLevels = LogLevels.INFO,
         with_info: bool = True,
         sep: str | None = None,

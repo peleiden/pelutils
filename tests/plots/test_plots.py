@@ -41,7 +41,7 @@ def test_get_dateticks():
                 get_dateticks(x, num_ticks)
         else:
             with pytest.raises(ValueError):
-                get_dateticks(x, float(num_ticks))
+                get_dateticks(x, float(num_ticks))  # ty: ignore[invalid-argument-type]
             ticks, labels = get_dateticks(x, num_ticks)
             assert num_ticks == len(ticks) == len(labels)
             assert np.isclose(x[0], ticks[0])
@@ -94,7 +94,7 @@ class TestBinning:
 
 class TestFigure(UnitTestCollection):
     @property
-    def savepath(self) -> str:
+    def savepath(self) -> Path:
         return self.get_test_path("test.png")
 
     def test_save(self):

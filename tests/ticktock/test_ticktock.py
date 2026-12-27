@@ -6,6 +6,7 @@ import pickle
 import sys
 import warnings
 import weakref
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from copy import deepcopy
@@ -62,9 +63,9 @@ def test_ticktock_id():
     with pytest.raises(TickTockException):
         tt.tock("outer")
     with pytest.raises(TypeError):
-        tt.tick([1])
+        tt.tick([1])  # ty: ignore[invalid-argument-type]
     with pytest.raises(TypeError):
-        tt.tock([1])
+        tt.tock([1])  # ty: ignore[invalid-argument-type]
     tt.reset()
     assert len(tt._tick_starts) == 0
 
@@ -427,7 +428,7 @@ def test_profile_loop_generator_close():
     assert next(profiled) == 0
     assert len(active_profiles(tt)) == 1
 
-    profiled.close()
+    profiled.close()  # ty: ignore[missing-attribute]
     assert not active_profiles(tt)
 
 
@@ -477,7 +478,7 @@ def test_profile_next_iterator_exception():
 
     tt = TickTock()
     with pytest.raises(RuntimeError, match="iterator failed"):
-        list(tt.profile_next("fetch", ExplodingIterator()))
+        list(tt.profile_next("fetch", ExplodingIterator()))  # ty: ignore[invalid-argument-type]
     assert not active_profiles(tt)
 
 
@@ -517,6 +518,8 @@ def test_profile_in_other_thread():
     thread = Thread(target=set_tt)
     thread.start()
     thread.join()
+
+    assert tt is not None
 
     with warnings.catch_warnings():
         warnings.simplefilter("error")
@@ -638,7 +641,7 @@ def test_active_ticktock_is_task_local():
             await asyncio.sleep(0.01)
             results.append(get_active_ticktock() is tt)
 
-    async def main():
+    async def main():  # ruff: ignore[missing-return-annotation-for-private-function]
         results = list()
         await asyncio.gather(*(task(TickTock(), results) for _ in range(3)))
         return results
@@ -647,10 +650,10 @@ def test_active_ticktock_is_task_local():
 
     tt = TickTock()
 
-    async def inherit():
+    async def inherit():  # ruff: ignore[missing-return-annotation-for-private-function]
         return get_active_ticktock() is tt
 
-    async def parent():
+    async def parent():  # ruff: ignore[missing-return-annotation-for-private-function]
         with tt.as_active():
             return await asyncio.create_task(inherit())
 
@@ -686,7 +689,7 @@ def test_active_ticktock_exited_in_other_context():
         generator = active()
         next(generator)
 
-        def close_and_check():
+        def close_and_check():  # ruff: ignore[missing-return-annotation-for-private-function]
             generator.close()
             return get_active_ticktock() is not tt
 
@@ -715,7 +718,7 @@ def test_active_ticktock_is_thread_local():
     assert not thread.is_alive()
 
 
-def _run_threads(target, n: int):
+def _run_threads(target: Callable, n: int):
     threads = [Thread(target=target) for _ in range(n)]
     for thread in threads:
         thread.start()
@@ -864,7 +867,7 @@ def test_generator_resumed_in_other_context():
     context.run(next, profiled)
     assert not active_profiles(tt)
     assert [profile.name for profile in context.run(active_profiles, tt)] == ["a"]
-    context.run(profiled.close)
+    context.run(profiled.close)  # ty: ignore[missing-attribute]
     assert not context.run(active_profiles, tt)
     profile = next(tt.iter_profiles())
     assert (profile.nhits, profile._active_hits) == (2, 0)
@@ -958,7 +961,7 @@ def test_reset_while_other_thread_profiles():
     assert [(profile.name, profile.depth) for profile in tt.iter_profiles()] == [("old child", 0), ("new", 0)]
 
 
-def _run_across_reset(tt: TickTock, reset_method: str, body, *, disable: bool = False):
+def _run_across_reset(tt: TickTock, reset_method: str, body, *, disable: bool = False):  # ruff: ignore[unannotated-parameter]
     """Run ``body`` in a thread inside a profile that is in progress while ``tt`` is reset."""
     started = Event()
     release = Event()
@@ -1022,7 +1025,7 @@ def test_profile_next_exhaustion_keeps_profile_used_by_other_thread():
             raise StopIteration
 
     def work():
-        list(tt.profile_next("fetch", WaitingIterator()))
+        list(tt.profile_next("fetch", WaitingIterator()))  # ty: ignore[invalid-argument-type]
 
     thread = Thread(target=work)
     thread.start()
@@ -1050,7 +1053,7 @@ def test_profile_next_exhaustion_racing_lookup():
                 release_y.wait()
             lock.acquire()
 
-        def __exit__(self, *_):
+        def __exit__(self, *_):  # ruff: ignore[unannotated-args]
             lock.release()
 
     class WaitingIterator:
@@ -1063,10 +1066,10 @@ def test_profile_next_exhaustion_racing_lookup():
         with tt.profile("fetch"):
             pass
 
-    x = Thread(target=lambda: list(tt.profile_next("fetch", WaitingIterator())), name="X")
+    x = Thread(target=lambda: list(tt.profile_next("fetch", WaitingIterator())), name="X")  # ty: ignore[invalid-argument-type]
     x.start()
     assert x_exhausting.wait(timeout=1)
-    tt._lock = PausingLock()
+    tt._lock = PausingLock()  # ty: ignore[invalid-assignment]
     y = Thread(target=profile_once, name="Y")
     y.start()
     assert y_at_lock.wait(timeout=1)

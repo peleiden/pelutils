@@ -39,7 +39,7 @@ class _AbstractArgument(ABC):  # noqa: B024
     # Whether JobParser may assign an abbreviation when none is given
     _auto_abbrev = True
 
-    def __init__(self, name: str, abbrev: str | None, help: str | None, **kwargs: Any):  # pyright: ignore[reportExplicitAny]
+    def __init__(self, name: str, abbrev: str | None, help: str | None, **kwargs: Any):  # ruff: ignore[any-type]
         self._validate(name, abbrev)
 
         self.name = name
@@ -112,12 +112,12 @@ class RequiredArg(_AbstractArgument):
         self,
         name: str,
         *,
-        type: Callable[[str], _T] = str,
+        type: Callable[[str], _T] = str,  # ty: ignore[invalid-parameter-default]
         abbrev: str | None = None,
         help: str | None = None,
         metavar: str | tuple[str, ...] | None = None,
         nargs: _NargsTypes = None,
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny]
+        **kwargs: Any,  # ruff: ignore[any-type]
     ):
         super().__init__(name, abbrev, help=help, **kwargs)
         self._validate_nargs(nargs)
@@ -167,7 +167,7 @@ class OptionalArg(_AbstractArgument):
         help: str | None = None,
         metavar: str | tuple[str, ...] | None = None,
         nargs: _NargsTypes = None,
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny]
+        **kwargs: Any,  # ruff: ignore[any-type]
     ):
         super().__init__(name, abbrev, help, **kwargs)
         self._validate_nargs(nargs)
@@ -177,9 +177,9 @@ class OptionalArg(_AbstractArgument):
             self.type = type
         elif self.default is not None:
             if nargs is not None:
-                self.default = list(self.default)  # pyright: ignore[reportArgumentType]
-            self.type = _type(self.default) if nargs is None else _type(self.default[0])  # pyright: ignore[reportIndexIssue]
-            if nargs is not None and not all(isinstance(x, self.type) for x in self.default):  # pyright: ignore[reportGeneralTypeIssues]
+                self.default = list(self.default)  # ty: ignore[invalid-argument-type]
+            self.type = _type(self.default) if nargs is None else _type(self.default[0])  # ty: ignore[not-subscriptable]
+            if nargs is not None and not all(isinstance(x, self.type) for x in self.default):  # ty: ignore[not-iterable]
                 raise ValueError(f"All elements in default value of {name} must be of type {self.type}")
         else:
             self.type = str
@@ -209,7 +209,7 @@ class Flag(_AbstractArgument):
         *,
         abbrev: str | None = None,
         help: str | None = None,
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny]
+        **kwargs: Any,  # ruff: ignore[any-type]
     ):
         super().__init__(name, abbrev, help, **kwargs)
 
@@ -228,13 +228,13 @@ class JobDescription(Namespace):
     ``explicit_args`` records values supplied by the configuration or CLI.
     """
 
-    def __init__(self, name: str, explicit_args: set[str], docfile_content: str, **kwargs: Any):  # pyright: ignore[reportExplicitAny]
+    def __init__(self, name: str, explicit_args: set[str], docfile_content: str, **kwargs: Any):  # ruff: ignore[any-type]
         super().__init__(**kwargs)
         self.name = name
         self.explicit_args = explicit_args
         self._docfile_content = docfile_content
 
-    def given_args_to_dict(self) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny]
+    def given_args_to_dict(self) -> dict[str, Any]:
         """Return the resolved public job values as a dictionary.
 
         Parser bookkeeping and private attributes are not included in the result.
@@ -254,7 +254,7 @@ class JobDescription(Namespace):
         with path.open("a" if append else "w") as docfile:
             docfile.write(self._docfile_content)
 
-    def __getitem__(self, key: str) -> Any:  # pyright: ignore[reportExplicitAny]
+    def __getitem__(self, key: str) -> Any:  # ruff: ignore[any-type]
         """Get the argument value with the given key. -/_ disambiguities are resolved."""
         if key in self.__dict__:
             return self.__dict__[key]

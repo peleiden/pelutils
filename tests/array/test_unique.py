@@ -1,9 +1,11 @@
 import importlib
+from typing import Any
 
 import numpy as np
 import pytest
 import torch
 
+from pelutils._c import AnyArray
 from pelutils.array import unique
 
 _unique_module = importlib.import_module("pelutils.array._unique")
@@ -95,7 +97,7 @@ def test_unique():  # noqa: PLR0915
         unique(torch.tensor(5))
 
 
-def _all_results(a, **kwargs):
+def _all_results(a, **kwargs: Any):  # ruff: ignore[any-type, missing-return-annotation-for-private-function, unannotated-parameter]
     return unique(a, return_index=True, return_inverse=True, return_counts=True, return_groups=True, **kwargs)
 
 
@@ -106,7 +108,7 @@ def _all_results(a, **kwargs):
         (np.arange(10)[9:][::5], np.array([9])),  # Large stride with a single element at the end of the buffer
     ],
 )
-def test_unique_arbitrary_first_stride(array, expected_values):
+def test_unique_arbitrary_first_stride(array: AnyArray, expected_values: AnyArray):
     assert array.flags["C_CONTIGUOUS"]
     assert (unique(array) == expected_values).all()
 
@@ -148,7 +150,7 @@ def test_unique_rejects_objects():
 
 @pytest.mark.parametrize("n_threads", [2.5, "2"])
 @pytest.mark.parametrize("n", [1, 2**18 + 100])
-def test_unique_rejects_non_integer_n_threads(n, n_threads):
+def test_unique_rejects_non_integer_n_threads(n: int, n_threads: int):
     with pytest.raises(TypeError):
         unique(np.arange(n), n_threads=n_threads)
 
@@ -166,7 +168,7 @@ def test_unique_failed_allocation():
 
 
 @pytest.mark.parametrize("array", [np.empty((5, 0), dtype=int), np.empty(5, dtype=[])])
-def test_unique_zero_size_elements(array):
+def test_unique_zero_size_elements(array: AnyArray):
     values, index, inverse, counts, groups = _all_results(array)
     assert values.shape == (1, *array.shape[1:])
     assert index.tolist() == [0]
@@ -177,7 +179,7 @@ def test_unique_zero_size_elements(array):
 
 @pytest.mark.parametrize("n", [100, 2**14, 2**16])
 @pytest.mark.parametrize("dtype", [np.uint8, np.int16, np.int32, np.int64, "S3", "U5", "f8,i1", "c16"])
-def test_unique_element_sizes(n, dtype):
+def test_unique_element_sizes(n: int, dtype):  # ruff: ignore[unannotated-parameter]
     # Includes table growth and both code paths for 2-byte elements
     a = np_rng.integers(0, n // 2, n).astype(np.int64)
     if dtype == "f8,i1":
@@ -195,7 +197,7 @@ def test_unique_element_sizes(n, dtype):
 def test_unique_unaligned():
     dtype = np.dtype([("a", np.int8), ("b", np.int64)], align=False)
     a = np.zeros(20, dtype=dtype)
-    a["b"] = np.arange(20) % 3
+    a["b"] = np.arange(20) % 3  # ty: ignore[invalid-assignment]
     assert a.dtype.itemsize == 9
     assert len(unique(a)) == 3
     buffer = np.zeros(161, dtype=np.uint8)
@@ -210,7 +212,7 @@ def test_unique_first_occurrence_order():
     assert index.tolist() == [0, 1, 3]
 
 
-def _nans(dtype, bit_patterns):
+def _nans(dtype, bit_patterns) -> AnyArray:  # ruff: ignore[unannotated-parameter]
     uint_dtype = f"u{np.dtype(dtype).itemsize}"
     return np.array(bit_patterns, dtype=uint_dtype).view(dtype)
 
@@ -223,7 +225,7 @@ def _nans(dtype, bit_patterns):
         (np.float64, [0x7FF8000000000000, 0xFFF8000000000000, 0x7FF8000000000001]),
     ],
 )
-def test_unique_equal_nans(dtype, bit_patterns):
+def test_unique_equal_nans(dtype, bit_patterns):  # ruff: ignore[unannotated-parameter]
     nans = _nans(dtype, bit_patterns)
     a = np.concatenate([np.array([1, 0, -0.0], dtype=dtype), nans, np.array([1], dtype=dtype)])
     original_bytes = a.tobytes()
@@ -248,7 +250,7 @@ def test_unique_equal_nans_complex_and_axis():
 
 
 @pytest.mark.parametrize("n_threads", [1, 3])
-def test_unique_equal_nans_large(n_threads):
+def test_unique_equal_nans_large(n_threads: int):
     a = np_rng.integers(0, 10, 2**18 + 100).astype(np.float64)
     bits = a.view(np.uint64)
     is_nan = np_rng.random(len(a)) < 0.1
@@ -273,7 +275,7 @@ def test_unique_equal_nans_large(n_threads):
     ],
 )
 @pytest.mark.parametrize("repeats", [1, 2**18 // 3 + 1])
-def test_unique_non_numeric(array, repeats):
+def test_unique_non_numeric(array: AnyArray, repeats: int):
     a = np.tile(array, repeats)
     expected = {}
     for i, x in enumerate(a.tolist()[: len(array)]):
@@ -289,7 +291,7 @@ def test_unique_non_numeric(array, repeats):
 @pytest.mark.parametrize("n_unique", [1, 100, 2**18 + 100])
 @pytest.mark.parametrize("dtype", [np.int32, np.int64, "U3", "S11"])
 @pytest.mark.parametrize("n_threads", [2, 7])
-def test_unique_parallel_matches_serial(n_unique, dtype, n_threads):
+def test_unique_parallel_matches_serial(n_unique: int, dtype: Any, n_threads: int):  # ruff: ignore[any-type]
     n = 2**18 + 100
     a = (np_rng.permutation(n) % n_unique).astype(dtype)
     serial = _all_results(a, n_threads=1)
@@ -313,12 +315,12 @@ def test_unique_parallel_axis():
         assert np.array_equal(serial[1], parallel[1])
 
 
-def test_resolve_n_threads(monkeypatch):
+def test_resolve_n_threads(monkeypatch):  # ruff: ignore[unannotated-parameter]
     monkeypatch.setattr(_unique_module, "_available_cpus", lambda: 12)
-    assert _unique_module._resolve_n_threads(None) == 8
-    assert _unique_module._resolve_n_threads(32) == 32
+    assert _unique_module._resolve_n_threads(None) == 8  # ty: ignore[missing-attribute]
+    assert _unique_module._resolve_n_threads(32) == 32  # ty: ignore[missing-attribute]
     monkeypatch.setattr(_unique_module, "_available_cpus", lambda: 3)
-    assert _unique_module._resolve_n_threads(None) == 3
+    assert _unique_module._resolve_n_threads(None) == 3  # ty: ignore[missing-attribute]
     with pytest.raises(ValueError):
         unique([1], n_threads=0)
 

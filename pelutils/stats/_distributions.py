@@ -1,4 +1,5 @@
 """Functions returning SciPy distribution objects reparameterized to Jim Pitman's "Probability"."""
+# ruff: noqa: ANN202
 
 import numpy as np
 from scipy import stats

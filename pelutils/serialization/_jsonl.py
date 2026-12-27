@@ -5,7 +5,7 @@ from collections.abc import Iterable, Iterator
 from typing import Any, TextIO
 
 
-def jsonl_load(f: TextIO) -> Iterator[Any]:  # pyright: ignore[reportExplicitAny]
+def jsonl_load(f: TextIO) -> Iterator[Any]:
     """Return a generator of parsed lines in a .jsonl file. Empty lines are ignored."""
     for line in f:
         stripped = line.strip()
@@ -13,7 +13,7 @@ def jsonl_load(f: TextIO) -> Iterator[Any]:  # pyright: ignore[reportExplicitAny
             yield json.loads(stripped)
 
 
-def jsonl_loads(string: str) -> Iterator[Any]:  # pyright: ignore[reportExplicitAny]
+def jsonl_loads(string: str) -> Iterator[Any]:
     """Return a generator of parsed lines. Empty lines are ignored."""
     for line in string.splitlines():
         stripped = line.strip()
@@ -21,7 +21,7 @@ def jsonl_loads(string: str) -> Iterator[Any]:  # pyright: ignore[reportExplicit
             yield json.loads(stripped)
 
 
-def jsonl_dump(objects: Iterable[Any], f: TextIO, single_block: bool = True):  # pyright: ignore[reportExplicitAny]
+def jsonl_dump(objects: Iterable[Any], f: TextIO, single_block: bool = True):
     """Save an iterable to a .jsonl file.
 
     If single_block is True, objects will be joined to a single block before being written.
@@ -33,6 +33,6 @@ def jsonl_dump(objects: Iterable[Any], f: TextIO, single_block: bool = True):  #
         f.writelines(json.dumps(obj) + "\n" for obj in objects)
 
 
-def jsonl_dumps(objects: Iterable[Any]) -> str:  # pyright: ignore[reportExplicitAny]
+def jsonl_dumps(objects: Iterable[Any]) -> str:
     """Return the objects as a single .jsonl-formatted string, one JSON object per line."""
     return "\n".join(json.dumps(obj) for obj in objects)

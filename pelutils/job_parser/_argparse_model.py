@@ -2,7 +2,7 @@ import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
 from types import NoneType, UnionType
-from typing import Annotated, Any, Self, Union, get_args, get_origin  # pyright: ignore[reportDeprecated]
+from typing import Annotated, Any, Self, Union, get_args, get_origin
 
 from pydantic import BaseModel, Field, PrivateAttr, ValidationError
 from pydantic.fields import FieldInfo
@@ -20,33 +20,33 @@ _JOB_FIELDS = ("name",)
 _FACTORY = object()
 
 
-def _unwrap(annotation: Any) -> Any:  # pyright: ignore[reportExplicitAny]
+def _unwrap(annotation: Any) -> Any:  # ruff: ignore[any-type]
     """Remove ``Annotated`` wrappers, which Pydantic only strips at the top level of a field."""
     while get_origin(annotation) is Annotated:
         annotation = get_args(annotation)[0]
     return annotation
 
 
-def _is_model(annotation: Any) -> bool:  # pyright: ignore[reportExplicitAny]
+def _is_model(annotation: Any) -> bool:  # ruff: ignore[any-type]
     return isinstance(annotation, type) and issubclass(annotation, BaseModel)
 
 
 def _model_class(field: FieldInfo) -> type[BaseModel] | None:
     """Return the model class of a ``Model`` or ``Model | None`` field, or None for other fields."""
     annotation = _unwrap(field.annotation)
-    if get_origin(annotation) in (Union, UnionType):  # pyright: ignore[reportDeprecated]
+    if get_origin(annotation) in (Union, UnionType):
         members = [_unwrap(member) for member in get_args(annotation) if member is not NoneType]
         # Unions of a model with other types are not models, so _nargs rejects them
         annotation = members[0] if len(members) == 1 else None
     return annotation if _is_model(annotation) else None
 
 
-def _nargs(field_name: str, annotation: Any) -> int | None:  # pyright: ignore[reportExplicitAny]
+def _nargs(field_name: str, annotation: Any) -> int | None:  # ruff: ignore[any-type]
     """Return the `nargs` value for a field type, which is None for fields holding one value."""
     annotation = _unwrap(annotation)
     unsupported = JobParserError(f"Field '{field_name}' has type {annotation}, which cannot be given as command-line values")
 
-    if get_origin(annotation) in (Union, UnionType):  # pyright: ignore[reportDeprecated]
+    if get_origin(annotation) in (Union, UnionType):
         members = [member for member in get_args(annotation) if member is not NoneType]
         nargs = [_nargs(field_name, member) for member in members]
         if len(members) > 1 and any(n is not None for n in nargs):
@@ -69,7 +69,7 @@ def _nargs(field_name: str, annotation: Any) -> int | None:  # pyright: ignore[r
     return None
 
 
-def _model_default(name: str, field: FieldInfo) -> Any:  # pyright: ignore[reportExplicitAny]
+def _model_default(name: str, field: FieldInfo) -> Any:  # ruff: ignore[any-type]
     """Return a model field's default, calling its default factory, as nested defaults depend on it."""
     try:
         # Pydantic copies the default, so jobs do not share mutable values
@@ -78,7 +78,7 @@ def _model_default(name: str, field: FieldInfo) -> Any:  # pyright: ignore[repor
         raise JobParserError(f"Unable to get the default of field '{name}': {e}") from e
 
 
-def _field_default(name: str, field: FieldInfo, parent: Any) -> Any:  # pyright: ignore[reportExplicitAny]
+def _field_default(name: str, field: FieldInfo, parent: Any) -> Any:  # ruff: ignore[any-type]
     """Return the default of a field in a model whose own default is `parent`.
 
     `parent` is a model instance if the model has a default, None if the model is optional
@@ -97,7 +97,7 @@ def _field_default(name: str, field: FieldInfo, parent: Any) -> Any:  # pyright:
     return _FACTORY if field.default_factory is not None else field.default
 
 
-def _leaves(model: type[BaseModel], prefix: str = "", parent: Any = PydanticUndefined) -> Iterator[tuple[str, FieldInfo, Any]]:  # pyright: ignore[reportExplicitAny]
+def _leaves(model: type[BaseModel], prefix: str = "", parent: Any = PydanticUndefined) -> Iterator[tuple[str, FieldInfo, Any]]:  # ruff: ignore[any-type]
     """Yield the dotted name, field, and default of each argument, recursing into model fields."""
     for field_name, field in model.model_fields.items():
         name = prefix + field_name
@@ -128,7 +128,7 @@ def _leaves(model: type[BaseModel], prefix: str = "", parent: Any = PydanticUnde
         yield from _leaves(nested, f"{name}.", default)
 
 
-class _FactoryDefault(list[Any]):  # pyright: ignore[reportExplicitAny]
+class _FactoryDefault(list[Any]):
     """Placeholder in job documentation. The parser requires a list of length `nargs` for arguments with `nargs`."""
 
     @override
@@ -141,7 +141,7 @@ def _dashed(name: str) -> str:
     return re.sub(r"(?<=[^_.])_+(?=[^_.])", lambda match: "-" * len(match[0]), name)
 
 
-def _argument(name: str, field: FieldInfo, default: Any) -> ArgumentTypes:  # pyright: ignore[reportExplicitAny]
+def _argument(name: str, field: FieldInfo, default: Any) -> ArgumentTypes:  # ruff: ignore[any-type]
     """Convert a field to an argument. Values stay strings, as they are converted by the model."""
     arg_name = _dashed(name)
     description = (field.description or "").replace("%", "%%")
@@ -163,7 +163,7 @@ def _argument(name: str, field: FieldInfo, default: Any) -> ArgumentTypes:  # py
     return OptionalArg(arg_name, default=default, type=str, help=description, nargs=nargs)
 
 
-def _overlay(model: type[BaseModel], values: dict[str, Any], parent: Any) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny]
+def _overlay(model: type[BaseModel], values: dict[str, Any], parent: Any) -> dict[str, Any]:  # ruff: ignore[any-type]
     """Add defaults to the values of nested models that were partially given.
 
     Validating ``{"momentum": 0.5}`` as a model would use the class defaults for the other
@@ -306,13 +306,13 @@ class ArgparseModel(BaseModel):
         for argument in arguments:
             # The first letter of a nested argument names its group rather than the argument,
             # and assigning one would take letters from later top-level arguments
-            argument._auto_abbrev = "." not in argument.name  # pyright: ignore[reportPrivateUsage]
+            argument._auto_abbrev = "." not in argument.name
         return JobParser(*arguments, description=cls.__doc__, multiple_jobs=multiple_jobs), [name for name, _, _ in leaves]
 
     @classmethod
     def _from_job(cls, job: JobDescription, names: Sequence[str]) -> Self:
         # Only explicit values are validated, so Pydantic applies defaults and tracks model_fields_set
-        values: dict[str, Any] = {}  # pyright: ignore[reportExplicitAny]
+        values: dict[str, Any] = {}
         for name in names:
             if name in job.explicit_args:
                 *path, field_name = name.split(".")
@@ -328,7 +328,7 @@ class ArgparseModel(BaseModel):
         except ValidationError as e:
             errors = "\n".join(_format_error(cls, error) for error in e.errors())
             raise JobParserError(f"Job '{job.name}' is invalid:\n{errors}") from None
-        model._docfile_content = job._docfile_content  # pyright: ignore[reportPrivateUsage]
+        model._docfile_content = job._docfile_content
         return model
 
 

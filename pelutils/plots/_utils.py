@@ -28,7 +28,7 @@ def get_dateticks(x: npt.ArrayLike, num: int = 6, date_format: str = "%b %d") ->
         plt.plot(x, y)
         plt.xticks(*get_dateticks(x))
     """
-    if not isinstance(num, int) or num < 2:  # pyright: ignore[reportUnnecessaryIsInstance]
+    if not isinstance(num, int) or num < 2:
         raise ValueError(f"num must int of value 2 or greater, not {num}")
     x = np.array(x)
     xticks = np.linspace(x.min(), x.max(), num)

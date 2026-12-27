@@ -1,5 +1,3 @@
-# Profiles and frames are internal to this module, so private access between them is expected
-# pyright: reportPrivateUsage=false
 import inspect
 import threading
 from collections.abc import Callable, Hashable, Iterable, Iterator, Sequence
@@ -26,7 +24,7 @@ _time_units: tuple[_TimeUnit, ...] = (
 )
 
 T = TypeVar("T")
-_F = TypeVar("_F", bound=Callable[..., Any])  # pyright: ignore[reportExplicitAny]
+_F = TypeVar("_F", bound=Callable[..., Any])
 
 _active_ticktock: "ContextVar[TickTock | None]" = ContextVar("active_ticktock", default=None)
 
@@ -203,7 +201,7 @@ class _ProfileContext(ContextDecorator):
             with self._recreate_cm():
                 return await func(*args, **kwargs)
 
-        return inner  # pyright: ignore[reportReturnType]
+        return inner  # ty: ignore[invalid-explicit-return]
 
     def __enter__(self) -> None:
         if self._frame is not None:
@@ -554,7 +552,7 @@ class TickTock:
         return ticktock
 
     @override
-    def __getstate__(self) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny]
+    def __getstate__(self) -> dict[str, Any]:
         # Locks, context variables, and thread-locals cannot be copied, so only measurements are kept.
         # That means hits in progress and the do_at_interval timers of other threads are not included
         with self._lock:
@@ -565,7 +563,7 @@ class TickTock:
             "_root_profiles": root_profiles,
         }
 
-    def __setstate__(self, state: dict[str, Any]):  # pyright: ignore[reportExplicitAny]
+    def __setstate__(self, state: dict[str, Any]):
         self.__init__()
         self._tick_starts = state["_tick_starts"]
         self._intervals.starts.update(state.get("_interval_starts", dict()))

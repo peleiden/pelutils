@@ -11,7 +11,7 @@ from pelutils.serialization import pretty_json
 from pelutils.serialization._pretty_json import _PICKLE_PREFIX, _decode_unpickle, from_safe_json, universal_pretty_json
 
 
-def pretty_json_with_defaults(obj: Any) -> Any:
+def pretty_json_with_defaults(obj: Any) -> Any:  # ruff: ignore[any-type]
     return universal_pretty_json(
         obj,
         max_line_length=140,
@@ -101,7 +101,7 @@ class TestPickleFallback:
 # ─── Helpers ────────────────────────────────────────────────────────────────
 
 
-def _roundtrip(obj: dict | list, **kwargs) -> dict | list:
+def _roundtrip(obj: dict | list, **kwargs) -> dict | list:  # ruff: ignore[unannotated-kwargs]
     """pretty_json → json.loads — the parsed result must be valid JSON."""
     return json.loads(pretty_json(obj, **kwargs))
 
@@ -349,7 +349,7 @@ class TestRoundtrip:
         {"unicode": "café ☕ 日本語 🎉"},
         {"special_chars": 'quote"inside\\and\nnewline'},
         {"matrix": [[1, 2, 3], [4, 5, 6], [7, 8, 9]]},
-    )
+    )  # ty: ignore[invalid-assignment]
 
     @pytest.mark.parametrize("obj", SAMPLES)
     def test_roundtrip(self, obj: dict | list) -> None:

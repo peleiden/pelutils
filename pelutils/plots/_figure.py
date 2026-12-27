@@ -67,7 +67,7 @@ class Figure:
         legend_fontsize: float = 0.85,  # Fraction of fontsize
         legend_framealpha: float = 0.8,
         legend_edgecolor: tuple[float, float, float, float] = (0, 0, 0, 1),
-        other_rc_params: dict[str, Any] | None = None,  # pyright: ignore[reportExplicitAny]
+        other_rc_params: dict[str, Any] | None = None,
     ):
         if other_rc_params is None:
             other_rc_params = dict()
@@ -75,7 +75,7 @@ class Figure:
         self._tight_layout = tight_layout
         self._style = style
 
-        self._rc_params: dict[str, Any] = {  # pyright: ignore[reportExplicitAny]
+        self._rc_params: dict[str, Any] = {
             "font.size": fontsize,
             "figure.figsize": figsize,
             "figure.dpi": dpi,
@@ -97,7 +97,7 @@ class Figure:
 
         # This can be improved with RcKeyType but that was only introduced in matplotlib 3.11
         # To maintain compatibility with older versions, str is used which makes the type checked complain on newest installs
-        self._rc_context = plt.rc_context(self._rc_params)  # pyright: ignore[reportArgumentType]
+        self._rc_context = plt.rc_context(self._rc_params)  # ty: ignore[invalid-argument-type]
         self._rc_context.__enter__()
 
     def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: TracebackType | None):

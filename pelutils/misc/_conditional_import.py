@@ -1,4 +1,5 @@
 """Functions for attempting imports which may or may not be available at runtime."""
+# ruff: noqa: ANN202
 
 
 def import_torch():

@@ -5,13 +5,13 @@ from collections.abc import Callable
 from functools import wraps
 from pathlib import Path
 from shutil import rmtree
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from pelutils.misc import OS
 
 __all__ = ("UnitTestCollection", "restore_argv")
 
-_C = TypeVar("_C", bound=Callable)  # pyright: ignore[reportMissingTypeArgument]
+_C = TypeVar("_C", bound=Callable)
 
 
 def restore_argv(fun: _C) -> _C:
@@ -32,14 +32,14 @@ def restore_argv(fun: _C) -> _C:
     """  # noqa: D401
 
     @wraps(fun)
-    def wrapper(*args, **kwargs):  # pyright: ignore[reportUnknownParameterType, reportMissingParameterType]
+    def wrapper(*args: Any, **kwargs: Any):  # ruff: ignore[any-type, missing-return-annotation-for-private-function]
         old_argv = sys.argv.copy()
         try:
             return fun(*args, **kwargs)
         finally:
             sys.argv = old_argv
 
-    return wrapper  # pyright: ignore[reportReturnType]
+    return wrapper  # ty: ignore[invalid-explicit-return]
 
 
 class UnitTestCollection:
@@ -72,7 +72,7 @@ class UnitTestCollection:
         rmtree(cls.test_dir, onerror=cls.ignore_absentee)
 
     @staticmethod
-    def ignore_absentee(_, __, exc_inf):  # pyright: ignore[reportUnknownParameterType, reportMissingParameterType]
+    def ignore_absentee(_, __, exc_inf):  # ruff: ignore[unannotated-parameter]
         except_instance = exc_inf[1]
         if isinstance(except_instance, FileNotFoundError):
             return

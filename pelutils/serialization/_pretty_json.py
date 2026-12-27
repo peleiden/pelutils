@@ -1,7 +1,7 @@
 """Compact-but-readable JSON formatter with pickle fallback for non-serialisable values."""
-
 # A copious amount of Any is used in this file on purpose, so reportExplicitAny is ignored for the whole file
-# pyright: reportExplicitAny=false
+# ruff: noqa: ANN401
+
 import base64
 import json
 import pickle
@@ -172,7 +172,7 @@ def _pack_primitive_list(
     return "[\n" + ",\n".join(formatted) + f"\n{close_pad}]"
 
 
-def _format_value(  # noqa: PLR0911, PLR0913
+def _format_value(  # ruff: ignore[too-many-parameters, too-many-return-statements]
     value: Any,
     depth: int,
     max_line_length: int,
@@ -180,7 +180,7 @@ def _format_value(  # noqa: PLR0911, PLR0913
     *,
     force_expand: bool = False,
     line_prefix_len: int | None = None,
-) -> str:  # pyright: ignore[reportReturnType]
+) -> str:
     """Recursively format a *JSON-safe* value into a pretty string."""
     if _is_primitive(value):
         return json.dumps(value, ensure_ascii=False)
@@ -234,8 +234,7 @@ def _format_value(  # noqa: PLR0911, PLR0913
             items.append(f"{child_pad}{item_str}")
         return "[\n" + ",\n".join(items) + f"\n{close_pad}]"
 
-    # Nothing is returned here
-    # The code should be unreachable
+    raise AssertionError("unreachable")
 
 
 def universal_pretty_json(

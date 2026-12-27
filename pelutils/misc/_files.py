@@ -43,16 +43,16 @@ def _reverse_lines(stream: IO[AnyStr], sep: AnyStr, start: int, unit: int, chunk
     buf = sep[:0]
     end = 0
     # Parts of the current line after buf[:end], last part first. Kept apart to not copy long lines for each chunk.
-    rest: list[AnyStr] = []
+    rest: list[AnyStr] = list()
     while True:
         # The separator at the end of the current line does not separate it from the previous line
-        i = buf.rfind(sep, 0, end if rest else max(end - 1, 0))
+        i = buf.rfind(sep, 0, end if rest else max(end - 1, 0))  # ty: ignore[invalid-argument-type]
         while i != -1 and (buf_start + i - start) % unit:
-            i = buf.rfind(sep, 0, i + len(sep) - 1)
+            i = buf.rfind(sep, 0, i + len(sep) - 1)  # ty: ignore[invalid-argument-type]
         if i != -1:
             i += len(sep)
-            yield buf_start + i, buf[i:end] + sep[:0].join(reversed(rest))
-            end, rest = i, []
+            yield buf_start + i, buf[i:end] + sep[:0].join(reversed(rest))  # ty: ignore[unsupported-operator, no-matching-overload, invalid-argument-type]
+            end, rest = i, list()
         elif buf_start > start:
             # The first bytes may begin a separator that ends in the next part, so they stay with the next chunk
             keep = len(sep) - 1
@@ -65,7 +65,7 @@ def _reverse_lines(stream: IO[AnyStr], sep: AnyStr, start: int, unit: int, chunk
             end = len(buf)
             buf_start = read_start
         else:
-            line = buf[:end] + sep[:0].join(reversed(rest))
+            line = buf[:end] + sep[:0].join(reversed(rest))  # ty: ignore[unsupported-operator, no-matching-overload, invalid-argument-type]
             if line:
                 yield 0, line
             return

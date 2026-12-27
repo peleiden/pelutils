@@ -23,7 +23,7 @@ class TestTable:
         for i in range(3):
             t.add_row([i, str(i + 1), i + 2])
             with pytest.raises(ValueError):
-                t.add_row([i, i, i], [1, 0])
+                t.add_row([i, i, i], [1, 0])  # ty: ignore[invalid-argument-type]
 
         assert "+" not in str(t)  # Check no header formatting
 

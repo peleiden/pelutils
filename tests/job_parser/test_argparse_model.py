@@ -123,7 +123,7 @@ class TestArgparseModel(UnitTestCollection):
         self._config_file.write_text(_config)
 
     @staticmethod
-    def _parse(*argv: str, model: type[ArgparseModel] = Job):
+    def _parse(*argv: str, model: type[ArgparseModel] = Job):  # ruff: ignore[missing-return-annotation-for-static-method]
         sys.argv = ["main.py", *argv]
         return model.parse_job()
 
@@ -271,7 +271,7 @@ class TestArgparseModel(UnitTestCollection):
         assert isinstance(job, WithFactory)
         assert job.value == 4
         assert not calls
-        assert self._parse(model=WithFactory).value == 5  # pyright: ignore[reportAttributeAccessIssue]
+        assert self._parse(model=WithFactory).value == 5
         assert len(calls) == 1
 
     @restore_argv
@@ -427,7 +427,7 @@ class TestArgparseModel(UnitTestCollection):
         assert job.optimizer == Optimizer(learning_rate=0.1, momentum=0.5)
 
         class TakesData(ArgparseModel):
-            optimizer: Optimizer = Field(default_factory=lambda _data: Optimizer())  # pyright: ignore[reportUnknownLambdaType]
+            optimizer: Optimizer = Field(default_factory=lambda _data: Optimizer())
 
         with pytest.raises(JobParserError, match="default of field 'optimizer'"):
             self._parse(model=TakesData)
@@ -621,7 +621,7 @@ class TestArgparseModel(UnitTestCollection):
             inner: Inner = Inner()
 
         job = self._parse(*"--lambda_ 0.5 --max--norm__ 2 --inner.beta_ 3".split(), model=Edges)
-        assert job == Edges(lambda_=0.5, max__norm__=2, inner=Inner(beta_=3), name=job.name)
+        assert job == Edges(lambda_=0.5, max__norm__=2, inner=Inner(beta_=3), name=job.name)  # ty: ignore[pydantic-discarded-extra-argument]
 
         with pytest.raises(JobParserError, match=r"\n  --inner\.beta_: "):
             self._parse("--inner.beta_", "x", model=Edges)
@@ -629,7 +629,7 @@ class TestArgparseModel(UnitTestCollection):
     @restore_argv
     def test_invalid_model_defaults(self):
         class DictDefault(ArgparseModel):
-            schedule: Schedule = Field({"warmup": 1}, validate_default=True)  # pyright: ignore[reportAssignmentType]
+            schedule: Schedule = Field({"warmup": 1}, validate_default=True)
 
         with pytest.raises(JobParserError, match="default of type dict, which must be Schedule"):
             self._parse(model=DictDefault)

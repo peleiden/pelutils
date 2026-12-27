@@ -3,7 +3,7 @@ from __future__ import annotations
 import operator
 from typing import SupportsIndex
 
-import _pelutils_c as _c
+import _pelutils_c as _c  # ty: ignore[import-not-found]
 import numpy as np
 from typing_extensions import override
 

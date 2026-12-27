@@ -32,18 +32,18 @@ class Table:
         self._left_aligns: list[tuple[bool, ...]] = list()  # True for left align, False for right align
         self._hlines: set[int] = set()  # Row indexes that are followed by a horizontal line
 
-    def _set_and_check_width(self, row: Sequence[Any]):  # pyright: ignore[reportExplicitAny]
+    def _set_and_check_width(self, row: Sequence[Any]):
         if self._width is not None and len(row) != self._width:
             raise ValueError(f"Given row has {len(row)} elements, but table width is {self._width}")
         if self._width is None:
             self._width = len(row)
 
-    def add_header(self, header: Sequence[Any]):  # pyright: ignore[reportExplicitAny]
+    def add_header(self, header: Sequence[Any]):
         """Add a header row to the table."""
         self._set_and_check_width(header)
         self._header = tuple(str(x) for x in header)
 
-    def add_row(self, row: Sequence[Any], left_align: Sequence[bool] | None = None):  # pyright: ignore[reportExplicitAny]
+    def add_row(self, row: Sequence[Any], left_align: Sequence[bool] | None = None):
         """Add a row to the table.
 
         ``left_align`` is a boolean iterable of equal length to ``row``, indicating whether each element is right or left aligned.

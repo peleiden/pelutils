@@ -3,7 +3,7 @@ from typing import Any
 from ._distributions import norm
 
 
-def z_score(alpha: float = 0.05, two_sided: bool = True, distribution: Any | None = None) -> float:  # pyright: ignore[reportExplicitAny]
+def z_score(alpha: float = 0.05, two_sided: bool = True, distribution: Any | None = None) -> float:  # ruff: ignore[any-type]
     """Return an upper critical value for a given significance level.
 
     Parameters
