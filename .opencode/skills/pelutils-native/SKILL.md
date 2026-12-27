@@ -1,5 +1,5 @@
 ---
-name: Pelutils Native Changes
+name: pelutils-native
 description: Use when changing pelutils C sources, native array algorithms, or Python wrappers around _pelutils_c.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: Pelutils Change Validation
+name: pelutils-validate
 description: Use to validate pelutils changes before handoff or committing, select checks, and review API, documentation, and version consistency.
 ---
 
@@ -17,7 +17,7 @@ Paths and commands below are relative to the repository root. Follow `AGENTS.md`
    ```sh
    uv run --python 3.11 ruff check pelutils tests
    uv run --python 3.11 ruff format --check pelutils tests
-   uv run --python 3.11 basedpyright pelutils
+   uv run --python 3.11 ty check pelutils
    uv run --python 3.11 pytest tests --cov=pelutils
    ```
 
