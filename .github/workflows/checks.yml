@@ -15,7 +15,6 @@ on:
         - docs/**
         - .readthedocs.yaml
         - ruff.toml
-        - pyrightconfig.json
         - pytest.ini
         - .github/workflows
         - .coveragerc
@@ -34,7 +33,6 @@ on:
         - docs/**
         - .readthedocs.yaml
         - ruff.toml
-        - pyrightconfig.json
         - pytest.ini
         - .github/workflows
         - .coveragerc
@@ -67,7 +65,7 @@ jobs:
       - name: Type check
         # Not checking types on tests
         # Tests often explicitly check behaviour with wrong types, so it would cause many false positives
-        run: uv run --python 3.11 --locked basedpyright pelutils
+        run: uv run --python 3.11 --locked ty check pelutils
 
       - name: Run test
         run: uv run --python 3.11 --locked pytest tests --cov=pelutils
