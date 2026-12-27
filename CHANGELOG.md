@@ -1,5 +1,10 @@
 # History
 
+## 4.7.1
+
+- Expand set of default file extensions in line counter.
+- Use `ty` instead of `basedpyright` as type checker.
+
 ## 4.7.0
 
 - Add `timezone` to `Logger.configure` for timestamps and time-based rotation.
