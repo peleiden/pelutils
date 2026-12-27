@@ -380,7 +380,7 @@ Run checks and tools through `uv run`:
 uv run --python 3.11 ruff format pelutils tests
 uv run --python 3.11 ruff check pelutils tests
 # Type checking
-uv run --python 3.11 basedpyright pelutils
+uv run --python 3.11 ty check pelutils
 # Unit tests
 uv run --python 3.11 pytest tests --cov pelutils
 # Build docs

@@ -36,7 +36,7 @@ For code changes, use the checks from CI:
 ```sh
 uv run --python 3.11 ruff check pelutils tests
 uv run --python 3.11 ruff format --check pelutils tests
-uv run --python 3.11 basedpyright pelutils
+uv run --python 3.11 ty check pelutils
 uv run --python 3.11 pytest tests --cov=pelutils
 ```
 
