@@ -38,7 +38,7 @@ def _test_tensor_size(shape: list[int]):
 
 def test_array_ptr():
     with pytest.raises(TypeError):
-        array_ptr(None)
+        array_ptr(None)  # ty: ignore[invalid-argument-type]
     with pytest.raises(ValueError):
         array_ptr(np.arange(5)[::2])
     assert isinstance(array_ptr(torch.arange(5)), ctypes.c_void_p)

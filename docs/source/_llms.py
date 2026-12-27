@@ -107,7 +107,7 @@ class _Verbatim:
 def _signature(name: str, obj: object, *, is_method: bool = False, is_class: bool = False) -> str | None:
     """Return a readable signature, or ``None`` if the object has none, e.g. for some builtins."""
     try:
-        signature = inspect.signature(obj)  # pyright: ignore[reportArgumentType]
+        signature = inspect.signature(obj)  # ty: ignore[invalid-argument-type]
     except (TypeError, ValueError):
         return None
     parameters = list(signature.parameters.values())
@@ -155,7 +155,7 @@ def _class_members(cls: type) -> dict[str, tuple[type, object]]:
 def _member_section(level: int, path: str, name: str, base: type, value: object, attr_docs: dict) -> str:
     if isinstance(value, property | cached_property):
         getter = value.fget if isinstance(value, property) else value.func
-        annotation = inspect.signature(getter).return_annotation  # pyright: ignore[reportArgumentType]
+        annotation = inspect.signature(getter).return_annotation
         declaration = name if annotation is inspect.Signature.empty else f"{name}: {_Verbatim(annotation)}"
         return _section(level, path, _code(declaration), _doc(value))
     attribute_doc = attr_docs.get((base.__name__, name))

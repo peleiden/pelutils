@@ -110,7 +110,7 @@ class TestParser(UnitTestCollection):
         with pytest.raises(TypeError):
             RequiredArg("default", default=4)
         with pytest.raises(TypeError):
-            RequiredArg("multiple-args", nargs="?")
+            RequiredArg("multiple-args", nargs="?")  # ty: ignore[invalid-argument-type]
         with pytest.raises(ValueError):
             OptionalArg("no-args", nargs=-1, default=[])
         RequiredArg("meme-folder")
@@ -336,7 +336,7 @@ class TestParser(UnitTestCollection):
             OptionalArg("foo", nargs=3, default=["a", "b", "c"]),
             OptionalArg("fizz", nargs=1, default=(1,)),
         )
-        assert parser._arguments["fizz"].type is int
+        assert parser._arguments["fizz"].type is int  # ty: ignore[missing-union-attribute]
 
         args = parser.parse_job()
         assert len(args.bar) == 2

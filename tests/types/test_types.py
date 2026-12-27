@@ -3,7 +3,7 @@ import numpy as np
 from pelutils.types import AnyArray, BoolArray, BytesArray, ComplexArray, FloatArray, IntArray, ObjectArray, StringArray, StructuredArray
 
 
-def function_which_takes_np_types(  # noqa: PLR0913
+def function_which_takes_np_types(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     any_array: AnyArray,
     bool_array: BoolArray,
     bytes_array: BytesArray,

@@ -58,7 +58,7 @@ def _count(repo: git.Repo, branch: git.Head, exts: list[str]) -> tuple[FloatArra
                 raise
             for path, __ in repo.index.entries:
                 try:
-                    ext = next(e for e in exts if path.endswith(e) and os.path.isfile(path))  # pyright: ignore[reportAttributeAccessIssue]
+                    ext = next(e for e in exts if path.endswith(e) and os.path.isfile(path))  # ty: ignore[missing-union-attribute]
                 except StopIteration:
                     continue
                 with open(path) as f:

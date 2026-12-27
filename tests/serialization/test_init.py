@@ -49,7 +49,7 @@ class StringsModel(UniversalJsonModel):
 class _RunsOnUnpickle:
     """Raises if unpickled, so tests fail if a string is loaded as a pickle."""
 
-    def __reduce__(self):
+    def __reduce__(self):  # ruff: ignore[missing-return-annotation-for-special-method]
         return (_fail_unpickle, ())
 
 
@@ -86,7 +86,7 @@ data = WhackStorage(
         tuple_of_ints=tuple(range(500)),
         collection=DeepCollection(
             np_arr=np.arange(10),
-            tensor=torch.zeros(0, dtype=bool),
+            tensor=torch.zeros(0, dtype=bool),  # ty: ignore[no-matching-overload]
         ),
     ),
 )

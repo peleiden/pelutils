@@ -76,7 +76,7 @@ class JobParser:
         self._argparser = ArgumentParser(description=description)
         # Interpolation is disabled, so % has no special meaning, and values cannot expand to other values
         self._configparser = ConfigParser(allow_no_value=True, interpolation=None)
-        self._configparser.optionxform = str  # pyright: ignore[reportAttributeAccessIssue]
+        self._configparser.optionxform = str  # ty: ignore[invalid-assignment]
 
         # Ensure that no conflicts exist with reserved arguments
         if any(arg.name in self._reserved_names or fixdash(arg.name) in self._job_description_names for arg in arguments):
@@ -103,7 +103,7 @@ class JobParser:
                 _used_abbreviations.add(argument.abbrev)
             elif argument.abbrev:
                 raise JobParserError(f"Abbreviation '{argument.abbrev}' was used multiple times")
-            elif not argument._auto_abbrev:  # pyright: ignore[reportPrivateUsage]
+            elif not argument._auto_abbrev:
                 continue
             # Autogenerate abbreviation
             # First argname[0] is tried. If it exists, the other casing is used if it does not exist
@@ -120,7 +120,7 @@ class JobParser:
             # Input validity is then checked later
             if isinstance(argument, RequiredArg):
                 self._argparser.add_argument(
-                    *argument._name_or_flags(),  # pyright: ignore[reportPrivateUsage]
+                    *argument._name_or_flags(),
                     type=argument.type,
                     help=argument.help,
                     metavar=argument.metavar,
@@ -129,9 +129,9 @@ class JobParser:
                 )
             elif isinstance(argument, OptionalArg):
                 self._argparser.add_argument(
-                    *argument._name_or_flags(),  # pyright: ignore[reportPrivateUsage]
+                    *argument._name_or_flags(),
                     default=argument.default,
-                    type=argument.type,
+                    type=argument.type,  # ty: ignore[invalid-argument-type]
                     help=argument.help,
                     metavar=argument.metavar,
                     nargs="*" if argument.nargs is not None else None,
@@ -140,19 +140,19 @@ class JobParser:
             else:
                 assert isinstance(argument, Flag)
                 self._argparser.add_argument(
-                    *argument._name_or_flags(),  # pyright: ignore[reportPrivateUsage]
+                    *argument._name_or_flags(),
                     action="store_true",
                     help=argument.help,
                     **argument.kwargs,
                 )
 
-    def _get_default_values(self) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny]
+    def _get_default_values(self) -> dict[str, Any]:
         """Build a dictionary that maps argument names to their default values.
 
         Arguments without defaults values are not included.
         """
         return {
-            argname: arg.default  # pyright: ignore[reportAttributeAccessIssue]
+            argname: arg.default
             for argname, arg in self._arguments.items()
             if hasattr(arg, "default") and arg.name not in self._reserved_names
         }
@@ -169,14 +169,14 @@ class JobParser:
         for argname in vars(args):
             arg = self._arguments[argname]
             if isinstance(arg, Flag):
-                aux_parser.add_argument(*arg._name_or_flags(), action="store_true")  # pyright: ignore[reportPrivateUsage]
+                aux_parser.add_argument(*arg._name_or_flags(), action="store_true")
             else:
-                aux_parser.add_argument(*arg._name_or_flags(), nargs="*" if arg.nargs is not None else None)  # pyright: ignore[reportPrivateUsage]
+                aux_parser.add_argument(*arg._name_or_flags(), nargs="*" if arg.nargs is not None else None)
         explicit_cli_args = aux_parser.parse_args()
 
         return set(vars(explicit_cli_args))
 
-    def _parse_config_file(self, config_path: str) -> dict[str, dict[str, Any]]:  # noqa: PLR0912  # pyright: ignore[reportExplicitAny]
+    def _parse_config_file(self, config_path: str) -> dict[str, dict[str, Any]]:  # ruff: ignore[too-many-branches]
         """Parse a given configuration file (.ini format).
 
         Return a dictionary where each section as a key pointing to corresponding argument/value pairs.
@@ -214,7 +214,7 @@ class JobParser:
                     raise ConfigError(f"'name' cannot be set in section '{section}', as jobs are named after their sections")
                 if isinstance(self._arguments[argname], Flag):
                     # If flag value is given in config file, parse True/False
-                    if isinstance(value, str):  # pyright: ignore[reportUnnecessaryIsInstance]
+                    if isinstance(value, str):
                         if value.lower() not in {"true", "false"}:
                             raise ValueError(f"Value {argname} in section {section} must be 'True' or 'False', not '{value}'")
                         config_dict[section][argname] = value.lower() == "true"
@@ -222,15 +222,15 @@ class JobParser:
                         assert value is None
                         config_dict[section][argname] = True
                 else:  # Arguments and options
-                    if value is None:  # pyright: ignore[reportUnnecessaryComparison]
+                    if value is None:
                         raise ConfigError(f"Argument '{argname}' in section '{section}' has no value")
                     # If multiple values, parse each as given type
                     # Otherwise, parse single argument as given type
                     try:
-                        if self._arguments[argname].nargs is not None:  # pyright: ignore[reportAttributeAccessIssue]
-                            config_dict[section][argname] = [self._arguments[argname].type(x) for x in shlex.split(value)]  # pyright: ignore[reportAttributeAccessIssue, reportCallIssue]
+                        if self._arguments[argname].nargs is not None:  # ty: ignore[missing-union-attribute]
+                            config_dict[section][argname] = [self._arguments[argname].type(x) for x in shlex.split(value)]  # ty: ignore[missing-union-attribute, too-many-positional-arguments]
                         else:
-                            config_dict[section][argname] = self._arguments[argname].type(value)  # pyright: ignore[reportCallIssue, reportAttributeAccessIssue]
+                            config_dict[section][argname] = self._arguments[argname].type(value)  # ty: ignore[too-many-positional-arguments, missing-union-attribute]
                     except ValueError as e:
                         raise ValueError(f"Unable to parse value '{argname}' in section '{section}': {e.args[0]}") from e
 

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pelutils.serialization import jsonl_dump, jsonl_dumps, jsonl_load, jsonl_loads
 from pelutils.tests import UnitTestCollection
 
@@ -6,7 +8,7 @@ class TestJsonl(UnitTestCollection):
     data = [{letter: value} for letter, value in zip(("a", "b", "c"), (1, 2, 3), strict=True)]  # noqa: RUF012
 
     @property
-    def path(self) -> str:
+    def path(self) -> Path:
         return self.get_test_path("test.jsonl")
 
     def test_jsonl(self):

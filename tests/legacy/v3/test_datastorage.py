@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 try:
-    import rapidjson
+    import rapidjson  # ty: ignore[import-not-found]
 except ModuleNotFoundError:
     import json as rapidjson
 import torch
@@ -45,7 +45,7 @@ class TestDatahandler(UnitTestCollection):
 
     def test_save_load(self):
         # Use dict data that is not json serializable
-        t = T(**self.data)
+        t = T(**self.data)  # ty: ignore[invalid-argument-type]
         t.save(self.test_dir)
         assert os.path.isfile(os.path.join(self.test_dir, T.json_name()))
         assert os.path.isfile(os.path.join(self.test_dir, T.pickle_name()))
@@ -56,7 +56,7 @@ class TestDatahandler(UnitTestCollection):
             assert "g" not in rapidjson.load(f)
 
     def test_compatible(self):
-        t = T(**self.data)
+        t = T(**self.data)  # ty: ignore[invalid-argument-type]
         t.save(self.test_dir)
         t2 = TCompatible.load(self.test_dir, T.__name__)
         assert t2.e == "loadable from T"
@@ -66,14 +66,14 @@ class TestDatahandler(UnitTestCollection):
             TMissingDecorator(a=5)
 
     def test_indent(self):
-        t = TExtra(**self.data, e=np.arange(5), f=5)
+        t = TExtra(**self.data, e=np.arange(5), f=5)  # ty: ignore[invalid-argument-type]
         t.save(self.test_dir, indent=7)
         with open(os.path.join(self.test_dir, TExtra.json_name())) as f:
             lines = f.readlines()
         assert lines[1].startswith(7 * " ")
 
     def test_custom_save_name(self):
-        t = T(**self.data)
+        t = T(**self.data)  # ty: ignore[invalid-argument-type]
         t.save(self.test_dir, "custom")
         assert os.path.isfile(os.path.join(self.test_dir, T.json_name("custom")))
         assert os.path.isfile(os.path.join(self.test_dir, T.pickle_name("custom")))

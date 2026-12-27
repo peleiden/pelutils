@@ -7,10 +7,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from _llms import write_llms_txt
 from docutils import nodes
 from sphinx.transforms import SphinxTransform
-
-from _llms import write_llms_txt
 
 from pelutils import __version__ as release
 

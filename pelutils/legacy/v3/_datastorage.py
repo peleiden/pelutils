@@ -1,12 +1,10 @@
-from __future__ import annotations
-
 import os
 import pickle
 from pathlib import Path
-from typing import Self
+from typing import Any, Self
 
 try:
-    import rapidjson  # pyright: ignore[reportMissingImports]
+    import rapidjson  # ty: ignore[import-not-found]
 except ModuleNotFoundError:
     import json as rapidjson
 
@@ -45,7 +43,7 @@ class DataStorage:
 
     """
 
-    def __init__(self, *args, **kwargs):  # noqa: ARG002  # pyright: ignore[reportUnknownParameterType, reportMissingParameterType]
+    def __init__(self, *args: Any, **kwargs: Any):  # ruff: ignore[any-type, unused-method-parameter]
         """This method is overwritten in any class decorated with @dataclass.
 
         Therefore, if this method is called, it is an error.
@@ -53,12 +51,12 @@ class DataStorage:
         raise TypeError(f"DataStorage class {self.__class__.__name__} must be decorated with @dataclass")
 
     @classmethod
-    def json_name(cls, save_name: str | None = None):
+    def json_name(cls, save_name: str | None = None) -> str:
         """Return the name of the json file to where json serializable data will be saved."""
         return (save_name or cls.__name__) + ".json"
 
     @classmethod
-    def pickle_name(cls, save_name: str | None = None):
+    def pickle_name(cls, save_name: str | None = None) -> str:
         """Return the name of the pickle file to where non json serializable data will be saved."""
         return (save_name or cls.__name__) + ".pkl"
 

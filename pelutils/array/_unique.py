@@ -5,7 +5,7 @@ import operator
 import os
 from typing import SupportsIndex, TypeVar
 
-import _pelutils_c as _c
+import _pelutils_c as _c  # ty: ignore[import-not-found]
 import numpy as np
 import numpy.typing as npt
 
@@ -49,7 +49,7 @@ def _with_equal_nans(array: AnyArray) -> AnyArray:
     return array
 
 
-def unique(  # noqa: PLR0912, PLR0913
+def unique(  # ruff: ignore[missing-return-annotation-for-private-function, too-many-branches, too-many-parameters]
     array: npt.ArrayLike,
     *,
     return_index: bool = False,

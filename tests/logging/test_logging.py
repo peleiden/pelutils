@@ -54,7 +54,7 @@ class TestLogger(UnitTestCollection):
         input_generator = log.input(queries)
         for i in inputs:
             monkeypatch.setattr("builtins.input", lambda _: i)  # noqa: B023
-            assert next(input_generator) == i
+            assert next(input_generator) == i  # ty: ignore[invalid-argument-type]
         # Test that each query and input has been written twice to the logfile
         with open(self.logfile) as lf:
             for q, i in zip(queries, inputs, strict=True):
@@ -333,4 +333,4 @@ class TestLogger(UnitTestCollection):
         fpath = (self.test_dir / "joemama.log").expanduser().resolve()
         logger = Logger().configure(fpath, print_level=LogLevels.ERROR)
         assert f"fpath={fpath}" in repr(logger)
-        assert f"print_level={logger._print_level.name}" in repr(logger)
+        assert f"print_level={logger._print_level.name}" in repr(logger)  # ty: ignore[missing-attribute]
