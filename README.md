@@ -11,12 +11,11 @@
 
 **The Swiss army knife of Python projects**
 
-Every project, experiment, or one-off script inevitably ends up reinventing much of
-the same plumbing: some way to time a loop, saving and loading data to and from disk
-in a convenient and human-readable manner, a decent logger, parsing a config file, a readable table.
-`pelutils` bundles the good versions of these so you can get straight to the actual
-work. It has no required dependencies beyond the scientific-Python staples, ships
-type hints (including `py.typed`), and is easy to start using.
+Most Python projects end up reinventing the same plumbing: conveniently saving and loading data in a human-readable format,
+setting up logging, parsing config files and command-line arguments with type safety, printing readable tables,
+and finding out where code is slow.
+
+`pelutils` bundles solid solutions to these problems and more. It is fully typed and easy to pick up.
 
 📖 **Full documentation: [pelutils.readthedocs.io](https://pelutils.readthedocs.io)**
 
@@ -26,13 +25,11 @@ type hints (including `py.typed`), and is easy to start using.
   stacktrace capture, and safe logging from multiple processes.
 - **Timer & profiler** — a Matlab-style `tick`/`tock` timer and a near-zero-overhead
   profiler that prints a readable breakdown of where your time goes.
-- **`UniversalJsonModel`** — a `pydantic.BaseModel` that can save *any* attribute to a
-  human-readable JSON file (numpy arrays, tensors, and other unserialisable types are
-  pickled transparently) and load it straight back.
+- **`UniversalJsonModel`**: a `pydantic.BaseModel` you can save to and load from a single JSON file with a single method call, whatever it contains.
+  JSON-compatible attributes stay human-readable, and the rest (numpy arrays, tensors, etc.) fall back to base64-encoded pickle automatically.
 - **`ArgparseModel`** — write a Pydantic model, get a typed, validated CLI with config
   file support, multi-job configs, and nested argument groups. No argparse boilerplate.
-- **`unique`** — a linear-time drop-in for `numpy.unique`, dramatically faster on
-  large arrays (backed by a small C extension).
+- **`unique`** — a linear-time drop-in for `numpy.unique` written in C, dramatically faster on large arrays.
 - **Data-science helpers** — a `matplotlib` `Figure` context manager with improved default
   settings over `matplotlib`, histogram binning, reparametrised scipy distributions,
   `z_score`, LaTeX-ready tables, and numpy type aliases.
